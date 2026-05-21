@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Voyage – Paquetes de viaje con descuentos de hasta 40%. Vuelo, hotel y tours incluidos." />
+  <title>Paquetes con Descuento – Voyage</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    /* ── Estilos específicos de la página de paquetes ── */
+
+    /* FILTROS */
+    .filters-section {
+      background: white; border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 100;
+      box-shadow: 0 2px 16px rgba(10,22,40,0.07);
+    }
+    .filters-inner {
+      max-width: 1200px; margin: 0 auto; padding: 0 24px;
+      display: flex; align-items: center; gap: 16px;
+      flex-wrap: wrap; padding-top: 14px; padding-bottom: 14px;
+    }
+    .filter-label {
+      font-family: var(--font-heading); font-size: 12px;
+      font-weight: 700; color: var(--gray); letter-spacing: 1px;
+      text-transform: uppercase; white-space: nowrap;
+    }
+    .filter-chips { display: flex; gap: 8px; flex-wrap: wrap; flex: 1; }
+    .filter-btn {
+      background: var(--light); border: 1.5px solid var(--border);
+      color: var(--dark-gray); padding: 7px 16px; border-radius: 20px;
+      font-family: var(--font-heading); font-size: 12px; font-weight: 600;
+      cursor: pointer; transition: var(--transition); white-space: nowrap;
+    }
+    .filter-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .filter-btn.active {
+      background: var(--primary); border-color: var(--primary); color: white;
+    }
+    .sort-wrap {
+      display: flex; align-items: center; gap: 10px; margin-left: auto;
+    }
+    .sort-wrap label { font-family: var(--font-heading); font-size: 12px; font-weight: 600; color: var(--gray); white-space: nowrap; }
+    .sort-select {
+      border: 1.5px solid var(--border); border-radius: 8px;
+      padding: 7px 12px; font-size: 13px; font-family: var(--font-body);
+      outline: none; background: white; cursor: pointer;
+    }
+    .sort-select:focus { border-color: var(--accent); }
+
+    /* PROMO BANNER */
+    .promo-bar {
+      background: linear-gradient(90deg, #e74c3c, #c0392b);
+      color: white; padding: 12px 24px; text-align: center;
+      font-family: var(--font-heading); font-size: 14px; font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+    .promo-bar i { margin: 0 6px; }
+    .countdown { display: inline-flex; align-items: center; gap: 6px; margin-left: 12px; }
+    .countdown-unit {
+      background: rgba(255,255,255,0.25); padding: 3px 8px;
+      border-radius: 4px; font-weight: 800; font-size: 15px;
+      min-width: 36px; text-align: center;
+    }
+    .countdown-sep { font-weight: 800; }
+
+    /* PACKAGES MAIN */
+    .packages-main { padding: 50px 0 80px; background: var(--light); }
+    .packages-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 28px; flex-wrap: wrap; gap: 12px;
+    }
+    .packages-header h2 { font-family: var(--font-heading); font-size: 22px; font-weight: 700; color: var(--primary); }
+    .packages-count { font-size: 14px; color: var(--gray); }
+    .packages-search {
+      display: flex; align-items: center; gap: 10px;
+      background: white; border: 1.5px solid var(--border);
+      border-radius: 8px; padding: 8px 16px;
+    }
+    .packages-search i { color: var(--gray); }
+    .packages-search input { border: none; outline: none; font-size: 14px; width: 220px; }
+
+    /* PACKAGES GRID */
+    .packages-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;
+    }
+    @media (max-width: 960px) { .packages-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 600px) { .packages-grid { grid-template-columns: 1fr; } }
+
+    /* PACKAGE CARD */
+    .package-card {
+      background: white; border-radius: var(--radius);
+      box-shadow: var(--shadow); overflow: hidden;
+      transition: var(--transition); border: 1px solid var(--border);
+      display: flex; flex-direction: column;
+      opacity: 0; transform: translateY(28px);
+    }
+    .package-card.visible { opacity: 1; transform: translateY(0); }
+    .package-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-6px); }
+
+    .card-img-wrap { position: relative; overflow: hidden; }
+    .card-img-wrap img {
+      width: 100%; height: 220px; object-fit: cover;
+      transition: transform 0.5s ease;
+    }
+    .package-card:hover .card-img-wrap img { transform: scale(1.07); }
+
+    /* Discount badge */
+    .discount-badge {
+      position: absolute; top: 14px; left: 14px;
+      background: #e74c3c; color: white;
+      font-family: var(--font-heading); font-size: 13px; font-weight: 800;
+      padding: 5px 12px; border-radius: 6px;
+      box-shadow: 0 2px 10px rgba(231,76,60,0.4);
+    }
+    .tag-badge {
+      position: absolute; top: 14px; right: 14px;
+      background: rgba(0,0,0,0.55); backdrop-filter: blur(8px);
+      color: white; font-family: var(--font-heading);
+      font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 4px;
+    }
+    .wishlist-btn {
+      position: absolute; bottom: 12px; right: 12px;
+      width: 34px; height: 34px; background: white; border: none;
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      cursor: pointer; color: #ccc; font-size: 16px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.15); transition: var(--transition);
+    }
+    .wishlist-btn:hover, .wishlist-btn.active { color: #e74c3c; }
+
+    /* Card body */
+    .card-body { padding: 20px; flex: 1; display: flex; flex-direction: column; }
+    .card-rating { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+    .card-rating .stars { font-size: 12px; color: #f5a623; letter-spacing: 1px; }
+    .card-rating span { font-size: 12px; color: var(--gray); }
+    .card-title { font-family: var(--font-heading); font-size: 17px; font-weight: 700; color: var(--primary); margin-bottom: 5px; }
+    .card-subtitle { font-size: 13px; color: var(--gray); margin-bottom: 14px; display: flex; align-items: center; gap: 6px; }
+    .card-subtitle i { color: var(--accent); }
+
+    .card-features { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .feat-tag {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: var(--light); border: 1px solid var(--border);
+      color: var(--gray); font-size: 11px; padding: 4px 10px;
+      border-radius: 4px; font-family: var(--font-heading); font-weight: 600;
+    }
+    .feat-tag i { color: var(--accent); font-size: 10px; }
+
+    .card-pricing { margin-top: auto; margin-bottom: 14px; }
+    .price-original { font-size: 14px; color: var(--gray); text-decoration: line-through; }
+    .price-current { font-family: var(--font-heading); font-size: 26px; font-weight: 900; color: var(--primary); }
+    .price-per { font-size: 12px; color: var(--gray); display: block; margin-top: 2px; }
+    .price-save {
+      display: inline-block; background: rgba(231,76,60,0.1); color: #e74c3c;
+      font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 4px;
+      font-family: var(--font-heading); margin-left: 8px;
+    }
+
+    .card-actions { display: flex; gap: 10px; }
+    .btn-details {
+      flex: 1; background: var(--light); border: 1.5px solid var(--border);
+      color: var(--primary); padding: 11px; border-radius: 8px;
+      font-family: var(--font-heading); font-size: 12px; font-weight: 700;
+      cursor: pointer; transition: var(--transition); text-align: center;
+    }
+    .btn-details:hover { border-color: var(--primary); background: var(--primary); color: white; }
+    .btn-book {
+      flex: 1.4; background: var(--accent); border: none;
+      color: white; padding: 11px; border-radius: 8px;
+      font-family: var(--font-heading); font-size: 12px; font-weight: 700;
+      cursor: pointer; transition: var(--transition); text-align: center;
+    }
+    .btn-book:hover { background: var(--accent-hover); }
+
+    /* FEATURED / WIDE CARD */
+    .package-card.featured {
+      grid-column: span 2;
+      flex-direction: row;
+    }
+    .package-card.featured .card-img-wrap { flex: 1; }
+    .package-card.featured .card-img-wrap img { height: 100%; min-height: 280px; }
+    .package-card.featured .card-body { flex: 1.1; }
+    @media (max-width: 960px) { .package-card.featured { grid-column: span 1; flex-direction: column; } .package-card.featured .card-img-wrap img { height: 220px; } }
+
+    /* NO RESULTS */
+    .no-results {
+      grid-column: 1 / -1; text-align: center; padding: 60px 20px;
+      display: none;
+    }
+    .no-results i { font-size: 48px; color: var(--border); margin-bottom: 16px; }
+    .no-results p { font-size: 16px; color: var(--gray); }
+
+    /* PAGINATION */
+    .pagination { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 50px; }
+    .page-btn {
+      width: 40px; height: 40px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      border: 1.5px solid var(--border); background: white;
+      font-family: var(--font-heading); font-size: 14px; font-weight: 600;
+      cursor: pointer; color: var(--gray); transition: var(--transition);
+    }
+    .page-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .page-btn.active { background: var(--primary); border-color: var(--primary); color: white; }
+    .page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* MODAL DETALLE */
+    .detail-modal-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(10,22,40,0.7); z-index: 500;
+      align-items: center; justify-content: center; padding: 20px;
+    }
+    .detail-modal-overlay.open { display: flex; }
+    .detail-modal {
+      background: white; border-radius: var(--radius);
+      width: 100%; max-width: 720px; max-height: 90vh;
+      overflow-y: auto; animation: modalIn 0.3s ease;
+    }
+    @keyframes modalIn { from { opacity: 0; transform: scale(0.95) translateY(20px); } to { opacity: 1; transform: scale(1); } }
+    .detail-modal-img { width: 100%; height: 300px; object-fit: cover; }
+    .detail-modal-body { padding: 28px; }
+    .detail-modal-body h2 { font-family: var(--font-heading); font-size: 26px; font-weight: 800; color: var(--primary); margin-bottom: 8px; }
+    .detail-modal-body .modal-close-btn {
+      position: sticky; top: 14px; float: right;
+      width: 36px; height: 36px; border-radius: 50%;
+      background: white; border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 18px; color: var(--gray);
+      transition: var(--transition); box-shadow: var(--shadow);
+    }
+    .detail-modal-body .modal-close-btn:hover { color: var(--danger); }
+    .detail-section { margin-top: 20px; }
+    .detail-section h4 { font-family: var(--font-heading); font-size: 13px; font-weight: 700; color: var(--primary); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+    .detail-section ul li { display: flex; align-items: center; gap: 8px; font-size: 14px; color: #555; margin-bottom: 8px; }
+    .detail-section ul li i { color: var(--accent); font-size: 12px; }
+
+    /* BACK TO TOP inline */
+    #backToTop {
+      position: fixed; bottom: 100px; right: 28px; z-index: 900;
+      width: 44px; height: 44px; background: var(--primary);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      color: white; font-size: 16px; cursor: pointer;
+      opacity: 0; pointer-events: none; transition: opacity 0.3s, transform 0.3s;
+      transform: translateY(12px);
+    }
+    #backToTop.visible { opacity: 1; pointer-events: auto; transform: translateY(0); }
+    #backToTop:hover { background: var(--accent); }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar scrolled" role="navigation" aria-label="Menú principal">
+    <div class="nav-container">
+      <a href="index.html" class="nav-logo">
+        <i class="fas fa-compass"></i><span>VOYAGE</span>
+      </a>
+      <div class="nav-menu" id="navMenu">
+        <button class="close-menu" aria-label="Cerrar menú"><i class="fas fa-times"></i></button>
+        <a href="index.html"    class="nav-link">Inicio</a>
+        <a href="index.html#destinos" class="nav-link">Destinos</a>
+        <a href="paquetes.html" class="nav-link active">Paquetes</a>
+        <a href="index.html#experiencias" class="nav-link">Experiencias</a>
+        <a href="index.html#nosotros"     class="nav-link">Nosotros</a>
+        <a href="index.html#contacto"     class="nav-link">Contacto</a>
+      </div>
+      <a href="paquetes.html" class="btn-nav">Planear Mi Viaje</a>
+      <button class="hamburger" id="hamburger" aria-label="Abrir menú">
+        <i class="fas fa-bars"></i>
+      </button>
+    </div>
+  </nav>
+
+  <!-- PAGE HERO -->
+  <section class="page-hero" style="--hero-img: url('https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=1920&q=80');" aria-labelledby="paquetes-title">
+    <div class="page-hero-bg"></div>
+    <div class="container">
+      <div class="page-hero-content fade-in">
+        <nav class="breadcrumb" aria-label="Migas de pan">
+          <a href="index.html">Inicio</a>
+          <i class="fas fa-chevron-right"></i>
+          <span>Paquetes</span>
+        </nav>
+        <h1 id="paquetes-title">Nuestros Paquetes</h1>
+        <p style="color:rgba(255,255,255,0.75);font-size:16px;max-width:500px;">Descubrí más de 20 destinos con descuentos increíbles. Vuelos, hotel y tours incluidos.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROMO BAR COUNTDOWN -->
+  <div class="promo-bar" role="alert" aria-live="polite">
+    <i class="fas fa-fire"></i>
+    <strong>¡OFERTA FLASH!</strong> — Hasta 40% OFF. Termina en:
+    <span class="countdown">
+      <span class="countdown-unit" id="cdHours">00</span><span class="countdown-sep">:</span>
+      <span class="countdown-unit" id="cdMinutes">00</span><span class="countdown-sep">:</span>
+      <span class="countdown-unit" id="cdSeconds">00</span>
+    </span>
+    <i class="fas fa-fire"></i>
+  </div>
+
+  <!-- FILTERS -->
+  <div class="filters-section">
+    <div class="filters-inner">
+      <span class="filter-label"><i class="fas fa-sliders-h"></i> Filtrar:</span>
+      <div class="filter-chips">
+        <button class="filter-btn active" data-filter="todos">Todos</button>
+        <button class="filter-btn" data-filter="playa">Playa</button>
+        <button class="filter-btn" data-filter="montaña">Montaña</button>
+        <button class="filter-btn" data-filter="ciudad">Ciudad</button>
+        <button class="filter-btn" data-filter="aventura">Aventura</button>
+        <button class="filter-btn" data-filter="crucero">Crucero</button>
+      </div>
+      <div class="sort-wrap">
+        <label for="sortSelect"><i class="fas fa-sort-amount-down"></i> Ordenar:</label>
+        <select id="sortSelect" class="sort-select">
+          <option value="default">Destacados</option>
+          <option value="precio-asc">Precio: Menor a Mayor</option>
+          <option value="precio-desc">Precio: Mayor a Menor</option>
+          <option value="descuento">Mayor Descuento</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- PACKAGES -->
+  <section class="packages-main">
+    <div class="container">
+      <div class="packages-header">
+        <div>
+          <h2>Paquetes Disponibles</h2>
+          <p class="packages-count" id="packagesCount">Mostrando 8 paquetes</p>
+        </div>
+        <div class="packages-search">
+          <i class="fas fa-search" aria-hidden="true"></i>
+          <input type="text" placeholder="Buscar destino..." aria-label="Buscar destino" id="pkgSearch" />
+        </div>
+      </div>
+
+      <div class="packages-grid" id="packagesGrid">
+
+        <!-- CARD DESTACADA (span 2) -->
+        <article class="package-card featured visible" data-category="playa" data-price="629" data-discount="30">
+          <div class="card-img-wrap">
+            <img src="https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?auto=format&fit=crop&w=900&q=80"
+                 alt="Santorini, Grecia" loading="lazy" />
+            <span class="discount-badge">-30% OFF</span>
+            <span class="tag-badge"><i class="fas fa-fire" style="color:#f39c12"></i> Más Vendido</span>
+            <button class="wishlist-btn" aria-label="Guardar en favoritos" onclick="this.classList.toggle('active');this.querySelector('i').classList.toggle('fas');this.querySelector('i').classList.toggle('far')">
+              <i class="far fa-heart"></i>
+            </button>
+          </div>
+          <div class="card-body">
+            <div class="card-rating">
+              <span class="stars">★★★★★</span>
+              <span>4.9 (312 reseñas)</span>
+            </div>
+            <h3 class="card-title">Santorini, Grecia</h3>
+            <p class="card-subtitle"><i class="fas fa-calendar-alt"></i> 7 noches · Salida desde Buenos Aires</p>
+            <div class="card-features">
+              <span class="feat-tag"><i class="fas fa-plane"></i> Vuelo incluido</span>
+              <span class="feat-tag"><i class="fas fa-hotel"></i> Hotel 5★</span>
+              <span class="feat-tag"><i class="fas fa-utensils"></i> Desayuno</span>
+              <span class="feat-tag"><i class="fas fa-bus"></i> Traslados</span>
+              <span class="feat-tag"><i class="fas fa-binoculars"></i> 2 Tours</span>
+            </div>
+            <div class="card-pricing">
+              <span class="price-original">$899 por persona</span>
+              <span class="price-save">Ahorrás $270</span>
+              <br>
+              <span class="price-current">$629</span>
+              <span class="price-per">por persona · impuestos incluidos</span>
+            </div>
+            <div class="card-actions">
+              <button class="btn-details" onclick="openDetail('santorini')">Ver Detalles</button>
+              <button class="btn-book" onclick="location.href='https://wa.me/5491140000000?text=Hola!+Quiero+reservar+el+paquete+Santorini'">
+                <i class="fas fa-bolt"></i> Reservar Ahora
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- CARD 2 -->
+        <article class="package-card" data-category="playa" data-price="559" data-discount="20">
+          <div class="card-img-wrap">
+            <img src="https://images.unsplash.com/photo-1552733407-5d5c46c3bb3b?auto=format&fit=crop&w=700&q=80"
+                 alt="Phuket, Tailandia" loading="lazy" />
+            <span class="discount-badge">-20% OFF</span>
+            <button class="wishlist-btn" aria-label="Guardar" onclick="this.classList.toggle('active');this.querySelector('i').classList.toggle('fas');this.querySelector('i').classList.toggle('far')">
+              <i class="far fa-heart"></i>
+            </button>
+          </div>
+          <div class="card-body">
+            <div class="card-rating">
+              <span class="stars">★★★★★</span><span>4.8 (218 reseñas)</span>
+            </div>
+            <h3 class="card-title">Phuket, Tailandia</h3>
+            <p class="card-subtitle"><i class="fas fa-calendar-alt"></i> 10 noches</p>
+            <div class="card-features">
+              <span class="feat-tag"><i class="fas fa-plane"></i> Vuelo</span>
+              <span class="feat-tag"><i class="fas fa-hotel"></i> Hotel 4★</span>
+              <span class="feat-tag"><i class="fas fa-umbrella-beach"></i> Playa</span>
+            </div>
+            <div class="card-pricing">
+              <span class="price-original">$699</span>
+              <span class="price-save">-$140</span><br>
+              <span class="price-current">$559</span>
+              <span class="price-per">por persona</span>
+            </div>
+            <div class="card-actions">
+              <button class="btn-details" onclick="openDetail('phuket')">Ver Detalles</button>
+              <button class="btn-book" onclick="location.href='https://wa.me/5491140000000?text=Hola!+Quiero+el+paquete+Phuket'">
+                <i class="fas fa-bolt"></i> Reservar
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- CARD 3 -->
+        <article class="package-card" data-category="montaña" data-price="934" data-discount="15">
+          <div class="card-img-wrap">
+            <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=700&q=80"
+                 alt="Banff, Canadá" loading="lazy" />
+            <span class="discount-badge">-15% OFF</span>
+            <button class="wishlist-btn" aria-label="Guardar" onclick="this.classList.toggle('active');this.querySelector('i').classList.toggle('fas');this.querySelector('i').classList.toggle('far')">
+              <i class="far fa-heart"></i>
+            </button>
+          </div>
+          <div class="card-body">
+            <div class="card-rating">
+              <span class="stars">★★★★★</span><span>4.9 (187 reseñas)</span>
+            </div>
+            <h3 class="card-title">Banff, Canadá</h3>
+            <p class="card-subtitle"><i class="fas fa-calendar-alt"></i> 8 noches</p>
+            <div class="card-features">
+              <span class="feat-tag"><i class="fas fa-plane"></i> Vuelo</span>
+              <span class="feat-tag"><i class="fas fa-hotel"></i> Lodge 4★</span>
+              <span class="feat-tag"><i class="fas fa-hiking"></i> Trekking</span>
+            </div>
+            <div class="card-pricing">
+              <span class="price-original">$1.099</span>
+              <span class="price-save">-$165</span><br>
+              <span class="price-current">$934</span>
+              <span class="price-per">por persona</span>
+            </div>
+            <div class="card-actions">
+              <button class="btn-details" onclick="openDetail('banff')">Ver Detalles</button>
+              <button class="btn-book" onclick="location.href='https://wa.me/5491140000000?text=Hola!+Quiero+el+paquete+Banff'">
+                <i class="fas fa-bolt"></i> Reservar
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- CARD 4 -->
+        <article class="package-card" data-category="aventura" data-price="974" data-discount="25">
+          <div class="card-img-wrap">
+            <img src="https://images.unsplash.com/photo-1587595431973-160d0d94add1?auto=format&fit=crop&w=700&q=80"
+                 alt="Machu Picchu, Perú" loading="lazy" />
+            <span class="discount-badge">-25% OFF</span>
+            <span class="tag-badge" style="background:rgba(39,174,96,.8)">Eco-tour</span>
+            <button class="wishlist-btn" aria-label="Guardar" onclick="this.classList.toggle('active');this.querySelector('i').classList.toggle('fas');this.querySelector('i').classList.toggle('far')">
+              <i class="far fa-heart"></i>
+            </button>
+          </div>
+          <div class="card-body">
+            <div class="card-rating">
+              <span class="stars">★★★★★</span><span>4.9 (401 reseñas)</span>
+            </div>
+            <h3 class="card-title">Machu Picchu, Perú</h3>
+            <p class="card-subtitle"><i class="fas fa-calendar-alt"></i> 9 noches</p>
+            <div class="card-features">
+              <span class="feat-tag"><i class="fas fa-plane"></i> Vuelo</span>
+              <span class="feat-tag"><i class="fas fa-hotel"></i> Hotel 4★</span>
+              <span class="feat-tag"><i class="fas fa-hiking"></i> Inca Trail</span>
+            </div>
+            <div class="card-pricing">
+              <span class="price-original">$1.299</span>
+              <span class="price-save">-$325</span><br>
+              <span class="price-current">$974</span>
+              <span class="price-per">por persona</span>
+            </div>
+            <div class="card-actions">
+              <button class="btn-details" onclick="openDetail('peru')">Ver Detalles</button>
+              <button class="btn-book" onclick="location.href='https://wa.me/5491140000000?text=Hola!+Quiero+el+paquete+Machu+Picchu'">
+                <i class="fas fa-bolt"></i> Reservar
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- CARD 5 -->
+        <article class="package-card" data-category="ciudad" data-price="719" data-discount="10">
+          <div class="card-img-wrap">
+            <img src="https://images.unsplash.com/photo-1552832230-c0197dd311b5?auto=format&fit=crop&w=700&q=80"
+                 alt="Roma, Italia" loading="lazy" />
+            <span class="discount-badge">-10% OFF</span>
+            <button class="wishlist-btn" aria-label="Guardar" onclick="this.classList.toggle('active');this.querySelector('i').classList.toggle('fas');this.querySelector('i').classList.toggle('far')">
+              <i class="far fa-heart"></i>
+            </button>
+          </div>
+          <div class="card-body">
+            <div class="card-rating">
+              <span class="stars">★★★★☆</span><span>4.7 (256 reseñas)</span>
+            </div>
+            <h3 class="card-title">Roma, Italia</h3>
+            <p class="card-subtitle"><i class="fas fa-calendar-alt"></i> 6 noches</p>
+            <div class="card-features">
+              <span class="feat-tag"><i class="fas fa-plane"></i> Vuelo</span>
+              <span class="feat-tag"><i class="fas fa-hotel"></i> Hotel 4★</span>
+              <span class="feat-tag"><i class="fas fa-landmark"></i> City tour</span>
+            </div>
+            <div class="card-pricing">
+              <span class="price-original">$799</span>
+              <span class="price-save">-$80</span><br>
+              <span class="price-current">$719</span>
+              <span class="price-per">por persona</span>
+            </div>
+            <div class="card-actions">
+              <button class="btn-details" onclick="openDetail('roma')">Ver Detalles</button>
+              <button class="btn-book" onclick="location.href='https://wa.me/5491140000000?text=Hola!+Quiero+el+paquete+Roma'">
+                <i class="fas fa-bolt"></i> Reservar
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- CARD 6 -->
+        <article class="package-card" data-category="playa" data-price="584" data-discount="35">
+          <div class="card-img-wrap">
+            <img src="https://images.unsplash.com/photo-1537953773345-d172ccf13cf1?auto=format&fit=crop&w=700&q=80"
+                 alt="Bali, Indonesia" loading="lazy" />
+            <span class="discount-badge">-35% OFF</span>
+            <span class="tag-badge" style="background:rgba(142,68,173,.8)">Mejor Oferta</span>
+            <button class="wishlist-btn" aria-label="Guardar" onclick="this.classList.toggle('active');this.querySelector('i').classList.toggle('fas');this.querySelector('i').classList.toggle('far')">
+              <i class="far fa-heart"></i>
+            </button>
+          </div>
+          <div class="card-body">
+            <div class="card-rating">
+              <span class="stars">★★★★★</span><span>4.8 (330 reseñas)</span>
+            </div>
+            <h3 class="card-title">Bali, Indonesia</h3>
+            <p class="card-subtitle"><i class="fas fa-calendar-alt"></i> 12 noches</p>
+            <div class="card-features">
+              <span class="feat-tag"><i class="fas fa-plane"></i> Vuelo</span>
+              <span class="feat-tag"><i class="fas fa-hotel"></i> Resort 5★</span>
+              <span class="feat-tag"><i class="fas fa-spa"></i> Spa</span>
+            </div>
+            <div class="card-pricing">
+              <span class="price-original">$899</span>
+              <span class="price-save">-$315</span><br>
+              <span class="price-current">$584</span>
+              <span class="price-per">por persona</span>
+            </div>
+            <div class="card-actions">
+              <button class="btn-details" onclick="openDetail('bali')">Ver Detalles</button>
+              <button class="btn-book" onclick="location.href='https://wa.me/5491140000000?text=Hola!+Quiero+el+paquete+Bali'">
+                <i class="fas fa-bolt"></i> Reservar
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- CARD 7 -->
+        <article class="package-card" data-category="ciudad" data-price="359" data-discount="40">
+          <div class="card-img-wrap">
+            <img src="https://images.unsplash.com/photo-1589909202802-8f4aadce1849?auto=format&fit=crop&w=700&q=80"
+                 alt="Buenos Aires, Argentina" loading="lazy" />
+            <span class="discount-badge">-40% OFF</span>
+            <button class="wishlist-btn" aria-label="Guardar" onclick="this.classList.toggle('active');this.querySelector('i').classList.toggle('fas');this.querySelector('i').classList.toggle('far')">
+              <i class="far fa-heart"></i>
+            </button>
+          </div>
+          <div class="card-body">
+            <div class="card-rating">
+              <span class="stars">★★★★★</span><span>5.0 (144 reseñas)</span>
+            </div>
+            <h3 class="card-title">Buenos Aires, Argentina</h3>
+            <p class="card-subtitle"><i class="fas fa-calendar-alt"></i> 5 noches</p>
+            <div class="card-features">
+              <span class="feat-tag"><i class="fas fa-hotel"></i> Hotel 5★</span>
+              <span class="feat-tag"><i class="fas fa-theater-masks"></i> Shows</span>
+              <span class="feat-tag"><i class="fas fa-utensils"></i> Cenas</span>
+            </div>
+            <div class="card-pricing">
+              <span class="price-original">$599</span>
+              <span class="price-save">-$240</span><br>
+              <span class="price-current">$359</span>
+              <span class="price-per">por persona</span>
+            </div>
+            <div class="card-actions">
+              <button class="btn-details" onclick="openDetail('baires')">Ver Detalles</button>
+              <button class="btn-book" onclick="location.href='https://wa.me/5491140000000?text=Hola!+Quiero+el+paquete+Buenos+Aires'">
+                <i class="fas fa-bolt"></i> Reservar
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- CARD 8 -->
+        <article class="package-card" data-category="playa" data-price="1999" data-discount="20">
+          <div class="card-img-wrap">
+            <img src="https://images.unsplash.com/photo-1514282401047-d79a71a590e8?auto=format&fit=crop&w=700&q=80"
+                 alt="Maldivas" loading="lazy" />
+            <span class="discount-badge">-20% OFF</span>
+            <span class="tag-badge" style="background:rgba(243,156,18,.9)">Premium</span>
+            <button class="wishlist-btn" aria-label="Guardar" onclick="this.classList.toggle('active');this.querySelector('i').classList.toggle('fas');this.querySelector('i').classList.toggle('far')">
+              <i class="far fa-heart"></i>
+            </button>
+          </div>
+          <div class="card-body">
+            <div class="card-rating">
+              <span class="stars">★★★★★</span><span>5.0 (92 reseñas)</span>
+            </div>
+            <h3 class="card-title">Maldivas</h3>
+            <p class="card-subtitle"><i class="fas fa-calendar-alt"></i> 7 noches</p>
+            <div class="card-features">
+              <span class="feat-tag"><i class="fas fa-plane"></i> Business</span>
+              <span class="feat-tag"><i class="fas fa-water"></i> Overwater</span>
+              <span class="feat-tag"><i class="fas fa-fish"></i> Snorkel</span>
+            </div>
+            <div class="card-pricing">
+              <span class="price-original">$2.499</span>
+              <span class="price-save">-$500</span><br>
+              <span class="price-current">$1.999</span>
+              <span class="price-per">por persona</span>
+            </div>
+            <div class="card-actions">
+              <button class="btn-details" onclick="openDetail('maldivas')">Ver Detalles</button>
+              <button class="btn-book" onclick="location.href='https://wa.me/5491140000000?text=Hola!+Quiero+el+paquete+Maldivas'">
+                <i class="fas fa-bolt"></i> Reservar
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- No results -->
+        <div class="no-results" id="noResults">
+          <i class="fas fa-search"></i>
+          <p>No encontramos paquetes para tu búsqueda.<br>Intentá con otro destino.</p>
+        </div>
+      </div>
+
+      <!-- PAGINATION -->
+      <div class="pagination" aria-label="Paginación">
+        <button class="page-btn" aria-label="Anterior" disabled><i class="fas fa-chevron-left"></i></button>
+        <button class="page-btn active">1</button>
+        <button class="page-btn">2</button>
+        <button class="page-btn">3</button>
+        <button class="page-btn" aria-label="Siguiente"><i class="fas fa-chevron-right"></i></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODAL DETALLE -->
+  <div class="detail-modal-overlay" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="detail-modal">
+      <img id="modalImg" src="" alt="" class="detail-modal-img" />
+      <div class="detail-modal-body">
+        <button class="modal-close-btn" onclick="closeDetail()" aria-label="Cerrar">
+          <i class="fas fa-times"></i>
+        </button>
+        <h2 id="modalTitle">Destino</h2>
+        <p id="modalDesc" style="color:var(--gray);font-size:15px;margin-bottom:4px;"></p>
+        <div style="display:flex;align-items:center;gap:12px;margin:12px 0;">
+          <span id="modalPrice" style="font-family:var(--font-heading);font-size:28px;font-weight:900;color:var(--primary)"></span>
+          <span id="modalOldPrice" style="font-size:15px;color:var(--gray);text-decoration:line-through"></span>
+          <span id="modalBadge" class="discount-badge" style="position:static;font-size:12px;"></span>
+        </div>
+        <div class="detail-section">
+          <h4><i class="fas fa-check-circle" style="color:var(--accent)"></i> Incluye</h4>
+          <ul id="modalIncludes"></ul>
+        </div>
+        <div class="detail-section">
+          <h4><i class="fas fa-times-circle" style="color:#e74c3c"></i> No incluye</h4>
+          <ul id="modalExcludes"></ul>
+        </div>
+        <div style="margin-top:24px;display:flex;gap:12px;">
+          <button class="btn-details" onclick="closeDetail()" style="flex:1">Cerrar</button>
+          <button class="btn-book" id="modalBookBtn" style="flex:1.5">
+            <i class="fas fa-whatsapp" style="font-family:'Font Awesome 6 Brands'"></i>
+            Consultar por WhatsApp
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="footer" role="contentinfo">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="nav-logo"><i class="fas fa-compass"></i><span>VOYAGE</span></div>
+          <p>Tu agencia de viajes de confianza. Exploramos el mundo para traerte las mejores experiencias.</p>
+          <div class="social-links">
+            <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+            <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+            <a href="#" aria-label="Twitter"><i class="fab fa-x-twitter"></i></a>
+            <a href="#" aria-label="TikTok"><i class="fab fa-tiktok"></i></a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4>Destinos</h4>
+          <ul>
+            <li><a href="#">Europa</a></li>
+            <li><a href="#">Asia</a></li>
+            <li><a href="#">América</a></li>
+            <li><a href="#">Oceanía</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Empresa</h4>
+          <ul>
+            <li><a href="index.html#nosotros">Nosotros</a></li>
+            <li><a href="#">Blog</a></li>
+            <li><a href="#">Trabaja con Nosotros</a></li>
+            <li><a href="#">Términos</a></li>
+          </ul>
+        </div>
+        <div class="footer-col footer-contact">
+          <h4>Contacto</h4>
+          <p><i class="fas fa-phone"></i> +54 11 4000-0000</p>
+          <p><i class="fas fa-envelope"></i> hola@voyagetravel.com</p>
+          <p><i class="fas fa-clock"></i> Lun–Vie: 9:00 – 18:00</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2025 Voyage Travel. Todos los derechos reservados.</span>
+      </div>
+    </div>
+  </footer>
+
+  <a href="https://wa.me/5491140000000" class="whatsapp-float" target="_blank" rel="noopener" aria-label="WhatsApp">
+    <i class="fab fa-whatsapp"></i>
+  </a>
+  <div class="whatsapp-label">¡Consultanos ahora!</div>
+  <button id="backToTop" aria-label="Volver arriba" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+    <i class="fas fa-chevron-up"></i>
+  </button>
+
+  <script src="js/main.js"></script>
+  <script>
+    /* ── Countdown Timer ── */
+    (function() {
+      const end = new Date();
+      end.setHours(end.getHours() + 5, 47, 33);
+      function update() {
+        const now  = new Date();
+        const diff = Math.max(0, end - now);
+        const h = String(Math.floor(diff / 3600000)).padStart(2,'0');
+        const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2,'0');
+        const s = String(Math.floor((diff % 60000) / 1000)).padStart(2,'0');
+        document.getElementById('cdHours').textContent   = h;
+        document.getElementById('cdMinutes').textContent = m;
+        document.getElementById('cdSeconds').textContent = s;
+      }
+      update(); setInterval(update, 1000);
+    })();
+
+    /* ── Búsqueda en tiempo real ── */
+    document.getElementById('pkgSearch')?.addEventListener('input', function() {
+      const q = this.value.toLowerCase().trim();
+      const cards = document.querySelectorAll('.package-card');
+      let count = 0;
+      cards.forEach(c => {
+        const title = c.querySelector('.card-title')?.textContent.toLowerCase() || '';
+        const show  = !q || title.includes(q);
+        c.style.display = show ? '' : 'none';
+        if (show) count++;
+      });
+      const nr = document.getElementById('noResults');
+      const pc = document.getElementById('packagesCount');
+      if (nr) nr.style.display = count === 0 ? 'block' : 'none';
+      if (pc) pc.textContent = `Mostrando ${count} paquete${count !== 1 ? 's' : ''}`;
+    });
+
+    /* ── Back to top ── */
+    window.addEventListener('scroll', () => {
+      document.getElementById('backToTop')?.classList.toggle('visible', window.scrollY > 400);
+    }, { passive: true });
+
+    /* ── Modal de Detalle ── */
+    const PACKAGES = {
+      santorini: {
+        title: 'Santorini, Grecia', desc: '7 noches · Salida desde Buenos Aires · Hotel 5★',
+        img: 'https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?auto=format&fit=crop&w=900&q=80',
+        price: '$629', oldPrice: '$899', badge: '-30% OFF',
+        includes: ['Vuelo ida y vuelta','Hotel 5★ con vista al mar','Desayuno diario','Traslados aeropuerto','2 tours locales incluidos','Guía en español'],
+        excludes: ['Cenas','Seguro de viaje (opcional)','Gastos personales']
+      },
+      phuket: {
+        title: 'Phuket, Tailandia', desc: '10 noches · Hotel 4★',
+        img: 'https://images.unsplash.com/photo-1552733407-5d5c46c3bb3b?auto=format&fit=crop&w=900&q=80',
+        price: '$559', oldPrice: '$699', badge: '-20% OFF',
+        includes: ['Vuelo ida y vuelta','Hotel 4★ frente al mar','Desayuno y cena','Excursión a las islas Phi Phi','Masaje tailandés incluido'],
+        excludes: ['Almuerzos','Seguro de viaje','Excursiones opcionales']
+      },
+      banff: {
+        title: 'Banff, Canadá', desc: '8 noches · Lodge 4★ · Montañas Rocosas',
+        img: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=900&q=80',
+        price: '$934', oldPrice: '$1.099', badge: '-15% OFF',
+        includes: ['Vuelo internacional','Lodge boutique 4★','Desayuno diario','Renta de auto 5 días','Tour Lago Louise','Senderismo guiado'],
+        excludes: ['Almuerzos y cenas','Combustible','Entradas opcionales']
+      },
+      peru: {
+        title: 'Machu Picchu, Perú', desc: '9 noches · Inca Trail · Hotel 4★',
+        img: 'https://images.unsplash.com/photo-1587595431973-160d0d94add1?auto=format&fit=crop&w=900&q=80',
+        price: '$974', oldPrice: '$1.299', badge: '-25% OFF',
+        includes: ['Vuelo a Lima + conexión Cusco','Hotel 4★','Tren a Aguas Calientes','Entrada a Machu Picchu','Guía arqueólogo certificado','3 cenas incluidas'],
+        excludes: ['Gasolineras de altitud','Seguro médico (recomendado)','Propinas']
+      },
+      roma: {
+        title: 'Roma, Italia', desc: '6 noches · Hotel 4★ · Centro histórico',
+        img: 'https://images.unsplash.com/photo-1552832230-c0197dd311b5?auto=format&fit=crop&w=900&q=80',
+        price: '$719', oldPrice: '$799', badge: '-10% OFF',
+        includes: ['Vuelo directo','Hotel 4★ en centro','Desayuno diario','City tour en español','Acceso al Coliseo','Traslados'],
+        excludes: ['Cenas','Transporte local','Entradas extra']
+      },
+      bali: {
+        title: 'Bali, Indonesia', desc: '12 noches · Resort 5★ · Todo incluido',
+        img: 'https://images.unsplash.com/photo-1537953773345-d172ccf13cf1?auto=format&fit=crop&w=900&q=80',
+        price: '$584', oldPrice: '$899', badge: '-35% OFF',
+        includes: ['Vuelo completo','Resort 5★ frente al mar','Todo incluido (3 comidas + snacks)','Spa 1 sesión incluida','Tour templos de Ubud','Excursión en bicicleta'],
+        excludes: ['Tratamientos spa adicionales','Excursiones extra','Propinas']
+      },
+      baires: {
+        title: 'Buenos Aires, Argentina', desc: '5 noches · Hotel 5★ · Shows incluidos',
+        img: 'https://images.unsplash.com/photo-1589909202802-8f4aadce1849?auto=format&fit=crop&w=900&q=80',
+        price: '$359', oldPrice: '$599', badge: '-40% OFF',
+        includes: ['Hotel 5★ en Palermo','2 cenas en restaurantes gourmet','Show de tango con cena','City tour a pie','Traslados aeropuerto','Asado incluido'],
+        excludes: ['Vuelo (opcional)','Excursiones opcionales','Gastos personales']
+      },
+      maldivas: {
+        title: 'Maldivas', desc: '7 noches · Bungalow sobre el mar · All Inclusive',
+        img: 'https://images.unsplash.com/photo-1514282401047-d79a71a590e8?auto=format&fit=crop&w=900&q=80',
+        price: '$1.999', oldPrice: '$2.499', badge: '-20% OFF',
+        includes: ['Vuelo Business class','Bungalow overwater 5★','All Inclusive premium','Snorkel y buceo incluido','Masaje 2 sesiones','Excursión en dhoni (barco local)'],
+        excludes: ['Actividades de buceo certificado','Masajes adicionales']
+      }
+    };
+
+    function openDetail(id) {
+      const p = PACKAGES[id]; if (!p) return;
+      document.getElementById('modalTitle').textContent   = p.title;
+      document.getElementById('modalDesc').textContent    = p.desc;
+      document.getElementById('modalImg').src             = p.img;
+      document.getElementById('modalImg').alt             = p.title;
+      document.getElementById('modalPrice').textContent   = p.price;
+      document.getElementById('modalOldPrice').textContent= p.oldPrice;
+      document.getElementById('modalBadge').textContent   = p.badge;
+      document.getElementById('modalIncludes').innerHTML  = p.includes.map(i => `<li><i class="fas fa-check" style="color:var(--accent)"></i> ${i}</li>`).join('');
+      document.getElementById('modalExcludes').innerHTML  = p.excludes.map(i => `<li><i class="fas fa-times" style="color:#e74c3c"></i> ${i}</li>`).join('');
+      document.getElementById('modalBookBtn').onclick     = () => window.open(`https://wa.me/5491140000000?text=Hola!+Quiero+info+sobre+el+paquete+${encodeURIComponent(p.title)}`, '_blank');
+      document.getElementById('detailModal').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeDetail() {
+      document.getElementById('detailModal').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+    document.getElementById('detailModal')?.addEventListener('click', e => {
+      if (e.target === document.getElementById('detailModal')) closeDetail();
+    });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDetail(); });
+  </script>
+</body>
+</html>

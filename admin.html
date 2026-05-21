@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel de Administración – Voyage</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="css/admin.css" />
+  <style>
+    /* Overlay para sidebar mobile */
+    .sidebar-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(10,22,40,0.55); z-index: 99;
+    }
+    .sidebar-overlay.show { display: block; }
+
+    /* Secciones */
+    .admin-section { display: none; }
+    .admin-section.active { display: block; }
+
+    /* Mini chart sparkline con CSS */
+    .sparkline { display: inline-flex; align-items: flex-end; gap: 3px; height: 32px; }
+    .sparkline span { width: 6px; background: var(--accent); border-radius: 2px; opacity: 0.7; }
+
+    /* Avatar inicial */
+    .avatar-initials {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: var(--accent); color: white;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-family: var(--font-h); font-size: 13px; font-weight: 700;
+    }
+
+    /* Preview precio en modal */
+    .price-preview {
+      background: var(--light); border-radius: 8px; padding: 12px 16px;
+      display: flex; align-items: center; gap: 10px; margin-top: 4px;
+    }
+    .price-preview span { font-family: var(--font-h); font-size: 13px; color: var(--gray); }
+    .price-preview strong { font-size: 18px; color: var(--accent); font-family: var(--font-h); font-weight: 800; }
+
+    /* Image preview in form */
+    .img-preview { width: 100%; height: 160px; object-fit: cover; border-radius: 8px; margin-top: 8px; display: none; }
+    .img-preview.show { display: block; }
+
+    /* Colored dot in tables */
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+    .dot.green { background: var(--success); }
+    .dot.red { background: var(--danger); }
+    .dot.orange { background: var(--warning); }
+
+    /* Welcome banner */
+    .welcome-card {
+      background: linear-gradient(135deg, var(--secondary), var(--primary));
+      border-radius: var(--radius); padding: 28px 32px;
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 24px; overflow: hidden; position: relative;
+    }
+    .welcome-card::before {
+      content: ''; position: absolute; right: -60px; top: -60px;
+      width: 220px; height: 220px; background: rgba(0,180,216,0.15);
+      border-radius: 50%;
+    }
+    .welcome-text h2 { font-family: var(--font-h); color: white; font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+    .welcome-text p { color: rgba(255,255,255,0.65); font-size: 14px; }
+    .welcome-icon { font-size: 56px; color: rgba(0,180,216,0.3); }
+
+    /* Revenue summary */
+    .revenue-mini { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 13px; }
+    .revenue-mini .badge-up { background: rgba(46,204,113,0.15); color: #27ae60; padding: 2px 8px; border-radius: 4px; font-weight: 700; font-size: 12px; font-family: var(--font-h); }
+    .revenue-mini .badge-down { background: rgba(231,76,60,0.12); color: #e74c3c; padding: 2px 8px; border-radius: 4px; font-weight: 700; font-size: 12px; font-family: var(--font-h); }
+
+    /* Calendar heatmap simple */
+    .heatmap { display: flex; flex-wrap: wrap; gap: 4px; }
+    .heatmap-day { width: 18px; height: 18px; border-radius: 4px; background: var(--light); transition: var(--transition); cursor: pointer; }
+    .heatmap-day:hover { transform: scale(1.2); }
+    .heatmap-day.h1 { background: #caf0f8; }
+    .heatmap-day.h2 { background: #90e0ef; }
+    .heatmap-day.h3 { background: #48cae4; }
+    .heatmap-day.h4 { background: #00b4d8; }
+    .heatmap-day.h5 { background: #0077b6; }
+
+    /* Tags list inline */
+    .tag-list { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tag { background: var(--accent-light); color: var(--accent); padding: 3px 10px; border-radius: 12px; font-size: 12px; font-family: var(--font-h); font-weight: 600; }
+
+    /* Print button */
+    @media print {
+      .sidebar, .admin-header, .btn-primary, .btn-secondary { display: none !important; }
+      .admin-main { margin-left: 0; }
+    }
+  </style>
+</head>
+<body class="admin-body">
+<div class="admin-wrapper">
+
+  <!-- OVERLAY MOBILE -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar" role="navigation" aria-label="Menú lateral">
+    <div class="sidebar-logo">
+      <i class="fas fa-compass" aria-hidden="true"></i>
+      <span>VOYAGE</span>
+    </div>
+
+    <nav class="sidebar-nav">
+      <p class="sidebar-section-label">Principal</p>
+
+      <a href="#" class="sidebar-link active" data-section="secDashboard" data-title="Dashboard" role="menuitem">
+        <i class="fas fa-tachometer-alt" aria-hidden="true"></i>
+        <span>Dashboard</span>
+      </a>
+      <a href="#" class="sidebar-link" data-section="secReservas" data-title="Reservas" role="menuitem">
+        <i class="fas fa-calendar-check" aria-hidden="true"></i>
+        <span>Reservas</span>
+        <span class="badge-count">5</span>
+      </a>
+      <a href="#" class="sidebar-link" data-section="secPaquetes" data-title="Paquetes" role="menuitem">
+        <i class="fas fa-suitcase" aria-hidden="true"></i>
+        <span>Paquetes</span>
+      </a>
+      <a href="#" class="sidebar-link" data-section="secClientes" data-title="Clientes" role="menuitem">
+        <i class="fas fa-users" aria-hidden="true"></i>
+        <span>Clientes</span>
+      </a>
+
+      <p class="sidebar-section-label">Análisis</p>
+
+      <a href="#" class="sidebar-link" data-section="secReportes" data-title="Reportes" role="menuitem">
+        <i class="fas fa-chart-bar" aria-hidden="true"></i>
+        <span>Reportes</span>
+      </a>
+      <a href="#" class="sidebar-link" data-section="secDestinos" data-title="Destinos" role="menuitem">
+        <i class="fas fa-globe" aria-hidden="true"></i>
+        <span>Destinos</span>
+      </a>
+
+      <p class="sidebar-section-label">Sistema</p>
+
+      <a href="#" class="sidebar-link" data-section="secConfig" data-title="Configuración" role="menuitem">
+        <i class="fas fa-cog" aria-hidden="true"></i>
+        <span>Configuración</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-footer">
+      <a href="index.html" class="sidebar-link" target="_blank">
+        <i class="fas fa-external-link-alt" aria-hidden="true"></i>
+        <span>Ver Sitio Web</span>
+      </a>
+      <a href="paquetes.html" class="sidebar-link" target="_blank">
+        <i class="fas fa-tag" aria-hidden="true"></i>
+        <span>Ver Paquetes</span>
+      </a>
+      <a href="#" class="sidebar-link logout-btn" style="color:rgba(231,76,60,0.8)">
+        <i class="fas fa-sign-out-alt" aria-hidden="true"></i>
+        <span>Cerrar Sesión</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="admin-main" id="adminMain">
+
+    <!-- TOPBAR -->
+    <header class="admin-header" role="banner">
+      <div class="header-left">
+        <button class="sidebar-toggle" id="sidebarToggle" aria-label="Abrir/cerrar menú">
+          <i class="fas fa-bars"></i>
+        </button>
+        <h1 class="page-title" id="pageTitle">Dashboard</h1>
+      </div>
+      <div class="header-right">
+        <div class="search-admin">
+          <i class="fas fa-search" aria-hidden="true"></i>
+          <input type="text" placeholder="Buscar reservas, clientes..." aria-label="Buscar" data-table-search="tablaReservas" />
+        </div>
+        <button class="header-icon-btn" aria-label="Notificaciones" style="position:relative">
+          <i class="fas fa-bell"></i>
+          <span class="notif-dot" aria-hidden="true"></span>
+        </button>
+        <button class="header-icon-btn" id="darkModeToggle" aria-label="Modo oscuro">
+          <i class="fas fa-moon"></i>
+        </button>
+        <div class="admin-user" title="Administrador">
+          <img src="https://i.pravatar.cc/80?img=58" alt="Admin" class="admin-user-img" style="width:36px;height:36px;border-radius:50%;object-fit:cover;" />
+          <div class="admin-user-info">
+            <strong>Admin</strong>
+            <span>Administrador</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ════════════════════════════════════════════
+         SECCIÓN: DASHBOARD
+         ════════════════════════════════════════════ -->
+    <div class="dashboard admin-section active" id="secDashboard">
+
+      <!-- Welcome -->
+      <div class="welcome-card">
+        <div class="welcome-text">
+          <h2>¡Bienvenido de vuelta! 👋</h2>
+          <p>Aquí tenés un resumen de la actividad de hoy — <strong style="color:white;">Jueves 21 de Mayo, 2025</strong></p>
+        </div>
+        <div class="welcome-icon"><i class="fas fa-compass" aria-hidden="true"></i></div>
+      </div>
+
+      <!-- STATS CARDS -->
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-icon blue"><i class="fas fa-calendar-check"></i></div>
+          <div class="stat-info">
+            <span class="stat-label">Reservas Totales</span>
+            <span class="stat-value" data-counter="reservas">128</span>
+            <span class="stat-change up"><i class="fas fa-arrow-up"></i> +12% este mes</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green"><i class="fas fa-dollar-sign"></i></div>
+          <div class="stat-info">
+            <span class="stat-label">Ingresos del Mes</span>
+            <span class="stat-value">$45.230</span>
+            <div class="revenue-mini">
+              <span class="badge-up"><i class="fas fa-arrow-up"></i> +8.5%</span>
+              <span style="color:var(--gray)">vs mes anterior</span>
+            </div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon orange"><i class="fas fa-suitcase"></i></div>
+          <div class="stat-info">
+            <span class="stat-label">Paquetes Activos</span>
+            <span class="stat-value" data-counter="paquetes">24</span>
+            <span class="stat-change"><i class="fas fa-exclamation-circle" style="color:var(--warning)"></i> 3 por vencer</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon purple"><i class="fas fa-user-plus"></i></div>
+          <div class="stat-info">
+            <span class="stat-label">Clientes Nuevos</span>
+            <span class="stat-value">38</span>
+            <span class="stat-change up"><i class="fas fa-arrow-up"></i> +5 esta semana</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- GRID PRINCIPAL -->
+      <div class="dashboard-grid">
+        <!-- Reservas Recientes -->
+        <div class="card">
+          <div class="card-header">
+            <h3><i class="fas fa-list" style="color:var(--accent);margin-right:8px"></i>Reservas Recientes</h3>
+            <button class="btn-primary btn-sm" data-section="secReservas" data-title="Reservas" onclick="document.querySelector('[data-section=secReservas]').click()">
+              Ver Todas
+            </button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table" id="tablaReservasDash">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Cliente</th>
+                  <th>Destino</th>
+                  <th>Fecha</th>
+                  <th>Monto</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>#1042</strong></td>
+                  <td>
+                    <div class="user-cell">
+                      <img src="https://i.pravatar.cc/40?img=1"  alt="Carlos" class="avatar" />
+                      <div class="user-cell-info"><strong>Carlos Mendez</strong><span>carlosm@mail.com</span></div>
+                    </div>
+                  </td>
+                  <td>Santorini, Grecia</td>
+                  <td>15 Jun 2025</td>
+                  <td><strong>$1.258</strong></td>
+                  <td><span class="status-badge confirmed">Confirmado</span></td>
+                </tr>
+                <tr>
+                  <td><strong>#1041</strong></td>
+                  <td>
+                    <div class="user-cell">
+                      <img src="https://i.pravatar.cc/40?img=5" alt="Laura" class="avatar" />
+                      <div class="user-cell-info"><strong>Laura Pérez</strong><span>lperez@mail.com</span></div>
+                    </div>
+                  </td>
+                  <td>Bali, Indonesia</td>
+                  <td>22 Jun 2025</td>
+                  <td><strong>$584</strong></td>
+                  <td><span class="status-badge pending">Pendiente</span></td>
+                </tr>
+                <tr>
+                  <td><strong>#1040</strong></td>
+                  <td>
+                    <div class="user-cell">
+                      <img src="https://i.pravatar.cc/40?img=12" alt="Marcos" class="avatar" />
+                      <div class="user-cell-info"><strong>Marcos Silva</strong><span>msilva@mail.com</span></div>
+                    </div>
+                  </td>
+                  <td>Machu Picchu, Perú</td>
+                  <td>01 Jul 2025</td>
+                  <td><strong>$1.948</strong></td>
+                  <td><span class="status-badge confirmed">Confirmado</span></td>
+                </tr>
+                <tr>
+                  <td><strong>#1039</strong></td>
+                  <td>
+                    <div class="user-cell">
+                      <img src="https://i.pravatar.cc/40?img=20" alt="Ana" class="avatar" />
+                      <div class="user-cell-info"><strong>Ana Rodríguez</strong><span>arod@mail.com</span></div>
+                    </div>
+                  </td>
+                  <td>Maldivas</td>
+                  <td>15 Jul 2025</td>
+                  <td><strong>$3.998</strong></td>
+                  <td><span class="status-badge confirmed">Confirmado</span></td>
+                </tr>
+                <tr>
+                  <td><strong>#1038</strong></td>
+                  <td>
+                    <div class="user-cell">
+                      <img src="https://i.pravatar.cc/40?img=33" alt="Roberto" class="avatar" />
+                      <div class="user-cell-info"><strong>Roberto García</strong><span>rgarcia@mail.com</span></div>
+                    </div>
+                  </td>
+                  <td>Phuket, Tailandia</td>
+                  <td>20 Jul 2025</td>
+                  <td><strong>$1.118</strong></td>
+                  <td><span class="status-badge cancelled">Cancelado</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Top Destinos -->
+        <div class="card">
+          <div class="card-header">
+            <h3><i class="fas fa-globe" style="color:var(--accent);margin-right:8px"></i>Top Destinos</h3>
+            <span style="font-size:12px;color:var(--gray)">Este mes</span>
+          </div>
+          <div class="card-body">
+            <div class="chart-row">
+              <div class="chart-label"><span>Santorini, Grecia</span><span>42 reservas</span></div>
+              <div class="bar-track"><div class="bar-fill" data-width="85" style="background:var(--accent)"></div></div>
+            </div>
+            <div class="chart-row">
+              <div class="chart-label"><span>Bali, Indonesia</span><span>35 reservas</span></div>
+              <div class="bar-track"><div class="bar-fill" data-width="71" style="background:#8e44ad"></div></div>
+            </div>
+            <div class="chart-row">
+              <div class="chart-label"><span>Phuket, Tailandia</span><span>28 reservas</span></div>
+              <div class="bar-track"><div class="bar-fill" data-width="57" style="background:#f39c12"></div></div>
+            </div>
+            <div class="chart-row">
+              <div class="chart-label"><span>Machu Picchu</span><span>22 reservas</span></div>
+              <div class="bar-track"><div class="bar-fill" data-width="45" style="background:#2ecc71"></div></div>
+            </div>
+            <div class="chart-row">
+              <div class="chart-label"><span>Maldivas</span><span>18 reservas</span></div>
+              <div class="bar-track"><div class="bar-fill" data-width="37" style="background:#e74c3c"></div></div>
+            </div>
+            <div class="chart-row">
+              <div class="chart-label"><span>Roma, Italia</span><span>14 reservas</span></div>
+              <div class="bar-track"><div class="bar-fill" data-width="29" style="background:#3498db"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GRID 3 COLS -->
+      <div class="dashboard-grid-3">
+        <!-- Actividad Reciente -->
+        <div class="card">
+          <div class="card-header"><h3><i class="fas fa-bell" style="color:var(--accent);margin-right:8px"></i>Actividad Reciente</h3></div>
+          <div class="card-body">
+            <div class="activity-item">
+              <div class="activity-dot green"></div>
+              <div class="activity-info">
+                <p><strong>Nueva reserva</strong> — Carlos Mendez reservó Santorini</p>
+                <span><i class="fas fa-clock" style="font-size:10px"></i> Hace 12 minutos</span>
+              </div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot blue"></div>
+              <div class="activity-info">
+                <p><strong>Pago confirmado</strong> — $3.998 de Ana Rodríguez</p>
+                <span><i class="fas fa-clock" style="font-size:10px"></i> Hace 45 minutos</span>
+              </div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot orange"></div>
+              <div class="activity-info">
+                <p><strong>Consulta por WhatsApp</strong> — Paquete Bali</p>
+                <span><i class="fas fa-clock" style="font-size:10px"></i> Hace 1 hora</span>
+              </div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot red"></div>
+              <div class="activity-info">
+                <p><strong>Cancelación</strong> — Roberto García canceló Phuket</p>
+                <span><i class="fas fa-clock" style="font-size:10px"></i> Hace 3 horas</span>
+              </div>
+            </div>
+            <div class="activity-item">
+              <div class="activity-dot green"></div>
+              <div class="activity-info">
+                <p><strong>Nuevo cliente</strong> — Registro de Sofía Torres</p>
+                <span><i class="fas fa-clock" style="font-size:10px"></i> Hace 5 horas</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ocupación por mes -->
+        <div class="card">
+          <div class="card-header"><h3><i class="fas fa-chart-line" style="color:var(--accent);margin-right:8px"></i>Ocupación por Mes</h3></div>
+          <div class="card-body">
+            <div class="progress-item">
+              <div class="progress-header"><span>Enero</span><span style="color:var(--gray)">62%</span></div>
+              <div class="progress-bar"><div class="progress-fill" style="width:62%;background:var(--accent)"></div></div>
+            </div>
+            <div class="progress-item">
+              <div class="progress-header"><span>Febrero</span><span style="color:var(--gray)">75%</span></div>
+              <div class="progress-bar"><div class="progress-fill" style="width:75%;background:#8e44ad"></div></div>
+            </div>
+            <div class="progress-item">
+              <div class="progress-header"><span>Marzo</span><span style="color:var(--gray)">88%</span></div>
+              <div class="progress-bar"><div class="progress-fill" style="width:88%;background:#2ecc71"></div></div>
+            </div>
+            <div class="progress-item">
+              <div class="progress-header"><span>Abril</span><span style="color:var(--gray)">71%</span></div>
+              <div class="progress-bar"><div class="progress-fill" style="width:71%;background:#f39c12"></div></div>
+            </div>
+            <div class="progress-item">
+              <div class="progress-header"><span>Mayo (act.)</span><span style="color:var(--accent)">93%</span></div>
+              <div class="progress-bar"><div class="progress-fill" style="width:93%;background:#e74c3c"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="card">
+          <div class="card-header"><h3><i class="fas fa-bolt" style="color:var(--accent);margin-right:8px"></i>Acciones Rápidas</h3></div>
+          <div class="card-body" style="display:flex;flex-direction:column;gap:10px">
+            <button class="btn-primary" data-open-modal="packageModal" style="justify-content:flex-start">
+              <i class="fas fa-plus-circle"></i> Nuevo Paquete
+            </button>
+            <button class="btn-primary" data-open-modal="reservaModal" style="background:var(--success);justify-content:flex-start">
+              <i class="fas fa-calendar-plus"></i> Nueva Reserva
+            </button>
+            <button class="btn-secondary" style="justify-content:flex-start" onclick="window.open('paquetes.html','_blank')">
+              <i class="fas fa-eye"></i> Ver Paquetes Publicados
+            </button>
+            <button class="btn-secondary" style="justify-content:flex-start" onclick="window.print()">
+              <i class="fas fa-print"></i> Imprimir Reporte
+            </button>
+            <button class="btn-secondary" style="justify-content:flex-start">
+              <i class="fas fa-download"></i> Exportar CSV
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════════════════
+         SECCIÓN: RESERVAS
+         ════════════════════════════════════════════ -->
+    <div class="dashboard admin-section" id="secReservas">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px;">
+        <div>
+          <h2 class="dashboard-title">Gestión de Reservas</h2>
+          <p class="dashboard-subtitle">128 reservas totales · 5 pendientes de confirmación</p>
+        </div>
+        <button class="btn-primary" data-open-modal="reservaModal">
+          <i class="fas fa-plus"></i> Nueva Reserva
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <h3>Todas las Reservas</h3>
+            <div style="display:flex;align-items:center;gap:8px;background:var(--light);border:1px solid var(--border);border-radius:8px;padding:6px 12px;">
+              <i class="fas fa-search" style="color:var(--gray);font-size:13px"></i>
+              <input type="text" placeholder="Buscar..." data-table-search="tablaReservas" style="border:none;outline:none;font-size:13px;background:transparent;width:160px;" />
+            </div>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn-secondary btn-sm">Exportar</button>
+            <button class="btn-secondary btn-sm"><i class="fas fa-filter"></i></button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="tablaReservas">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Cliente</th>
+                <th>Destino</th>
+                <th>Fecha Viaje</th>
+                <th>Personas</th>
+                <th>Monto Total</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>#1042</strong></td>
+                <td><div class="user-cell"><img src="https://i.pravatar.cc/40?img=1" class="avatar" alt="Carlos" /><div class="user-cell-info"><strong>Carlos Mendez</strong><span>carlosm@mail.com</span></div></div></td>
+                <td>Santorini, Grecia</td>
+                <td>15 Jun 2025</td>
+                <td>2 personas</td>
+                <td><strong>$1.258</strong></td>
+                <td><span class="status-badge confirmed">Confirmado</span></td>
+                <td><button class="btn-edit"><i class="fas fa-pencil-alt"></i></button> <button class="btn-danger" onclick="deleteRow(this)"><i class="fas fa-trash"></i></button></td>
+              </tr>
+              <tr>
+                <td><strong>#1041</strong></td>
+                <td><div class="user-cell"><img src="https://i.pravatar.cc/40?img=5" class="avatar" alt="Laura" /><div class="user-cell-info"><strong>Laura Pérez</strong><span>lperez@mail.com</span></div></div></td>
+                <td>Bali, Indonesia</td>
+                <td>22 Jun 2025</td>
+                <td>1 persona</td>
+                <td><strong>$584</strong></td>
+                <td><span class="status-badge pending">Pendiente</span></td>
+                <td><button class="btn-edit"><i class="fas fa-pencil-alt"></i></button> <button class="btn-danger" onclick="deleteRow(this)"><i class="fas fa-trash"></i></button></td>
+              </tr>
+              <tr>
+                <td><strong>#1040</strong></td>
+                <td><div class="user-cell"><img src="https://i.pravatar.cc/40?img=12" class="avatar" alt="Marcos" /><div class="user-cell-info"><strong>Marcos Silva</strong><span>msilva@mail.com</span></div></div></td>
+                <td>Machu Picchu, Perú</td>
+                <td>01 Jul 2025</td>
+                <td>2 personas</td>
+                <td><strong>$1.948</strong></td>
+                <td><span class="status-badge confirmed">Confirmado</span></td>
+                <td><button class="btn-edit"><i class="fas fa-pencil-alt"></i></button> <button class="btn-danger" onclick="deleteRow(this)"><i class="fas fa-trash"></i></button></td>
+              </tr>
+              <tr>
+                <td><strong>#1039</strong></td>
+                <td><div class="user-cell"><img src="https://i.pravatar.cc/40?img=20" class="avatar" alt="Ana" /><div class="user-cell-info"><strong>Ana Rodríguez</strong><span>arod@mail.com</span></div></div></td>
+                <td>Maldivas</td>
+                <td>15 Jul 2025</td>
+                <td>2 personas</td>
+                <td><strong>$3.998</strong></td>
+                <td><span class="status-badge confirmed">Confirmado</span></td>
+                <td><button class="btn-edit"><i class="fas fa-pencil-alt"></i></button> <button class="btn-danger" onclick="deleteRow(this)"><i class="fas fa-trash"></i></button></td>
+              </tr>
+              <tr>
+                <td><strong>#1038</strong></td>
+                <td><div class="user-cell"><img src="https://i.pravatar.cc/40?img=33" class="avatar" alt="Roberto" /><div class="user-cell-info"><strong>Roberto García</strong><span>rgarcia@mail.com</span></div></div></td>
+                <td>Phuket, Tailandia</td>
+                <td>20 Jul 2025</td>
+                <td>1 persona</td>
+                <td><strong>$1.118</strong></td>
+                <td><span class="status-badge cancelled">Cancelado</span></td>
+                <td><button class="btn-edit"><i class="fas fa-pencil-alt"></i></button> <button class="btn-danger" onclick="deleteRow(this)"><i class="fas fa-trash"></i></button></td>
+              </tr>
+              <tr>
+                <td><strong>#1037</strong></td>
+                <td><div class="user-cell"><img src="https://i.pravatar.cc/40?img=47" class="avatar" alt="Sofía" /><div class="user-cell-info"><strong>Sofía Torres</strong><span>storres@mail.com</span></div></div></td>
+                <td>Roma, Italia</td>
+                <td>05 Ago 2025</td>
+                <td>2 personas</td>
+                <td><strong>$1.438</strong></td>
+                <td><span class="status-badge pending">Pendiente</span></td>
+                <td><button class="btn-edit"><i class="fas fa-pencil-alt"></i></button> <button class="btn-danger" onclick="deleteRow(this)"><i class="fas fa-trash"></i></button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════════════════
+         SECCIÓN: PAQUETES
+         ════════════════════════════════════════════ -->
+    <div class="dashboard admin-section" id="secPaquetes">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px;">
+        <div>
+          <h2 class="dashboard-title">Gestión de Paquetes</h2>
+          <p class="dashboard-subtitle">Crear, editar y gestionar los paquetes de viaje publicados.</p>
+        </div>
+        <button class="btn-primary" data-open-modal="packageModal">
+          <i class="fas fa-plus"></i> Nuevo Paquete
+        </button>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <h3>Paquetes Activos</h3>
+          <div style="display:flex;gap:8px">
+            <button class="btn-secondary btn-sm">Exportar</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="tablaPaquetes">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Nombre</th>
+                <th>Categoría</th>
+                <th>Duración</th>
+                <th>Precio</th>
+                <th>Descuento</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>#P001</strong></td>
+                <td>Santorini, Grecia</td>
+                <td>Playa</td>
+                <td>7 noches</td>
+                <td><del style="color:#999">$899</del> <strong style="color:var(--accent)">$629</strong></td>
+                <td><span class="status-badge" style="background:rgba(231,76,60,.1);color:#e74c3c">-30% OFF</span></td>
+                <td><span class="status-badge active">Activo</span></td>
+                <td><button class="btn-edit" onclick="editRow(this)"><i class="fas fa-pencil-alt"></i></button> <button class="btn-danger" onclick="deleteRow(this)"><i class="fas fa-trash"></i></button></td>
+              </tr>
+              <tr>
+                <td><strong>#P002</strong></td>
+                <td>Phuket, Tailandia</td>
+                <td>Playa</td>
+                <td>10 noches</td>
+                <td><del style="color:#999">$699</del> <strong style="color:var(--accent)">$559</strong></td>
+                <td><span class="status-badge" style="background:rgba(231,76,60,.1);color:#e74c3c">-20% OFF</span></td>
+                <td><span class="status-badge active">Activo</span></td>
+                <td><button class="btn-edit" onclick="editRow(this)"><i class="fas fa-pencil-alt"></i></button> <button class="btn-danger" onclick="deleteRow(this)"><i class="fas fa-trash"></i></button></td>
+              </tr>
+              <tr>
+                <td><strong>#P003</strong></td>
+                <td>Banff, Canadá</td>
+                <td>Montaña</td>
+                <td>8 noches</td>
+                <td><del style="color:#999">$1.099</del> <strong style="color:var(--accent)">$934</strong></td>
+                <td><span class="status-badge" style="background:rgba(231,76,60,.1);color:#e74c3c">-15% OFF</span></td>
+                <td><span class="status-badge active">Activo</span></td>
+                <td><button class="btn-edit" onclick="editRow(this)"><i class="fas fa-pencil-alt"></i></button> <button class="btn-danger" onclick="deleteRow(this)"><i class="fas fa-trash"></i></button></td>
+              </tr>
+              <tr>
+                <td><strong>#P004</strong></td>
+                <td>Machu Picchu, Perú</td>
+                <td>Aventura</td>
+                <td>9 noches</td>
+                <td><del style="color:#999">$1.299</del> <strong style="color:var(--accent)">$974</strong></td>
+                <td><span class="status-badge" style="background:rgba(231,76,60,.1);color:#e74c3c">-25% OFF</span></td>
+                <td><span class="status-badge active">Activo</span></td>
+                <td><button class="btn-edit" onclick="editRow(this)"><i class="fas fa-pencil-alt"></i></button> <button class="btn-danger" onclick="deleteRow(this)"><i class="fas fa-trash"></i></button></td>
+              </tr>
+              <tr>
+                <td><strong>#P005</strong></td>
+                <td>Maldivas — Premium</td>
+                <td>Playa</td>
+                <td>7 noches</td>
+                <td><del style="color:#999">$2.499</del> <strong style="color:var(--accent)">$1.999</strong></td>
+                <td><span class="status-badge" style="background:rgba(231,76,60,.1);color:#e74c3c">-20% OFF</span></td>
+                <td><span class="status-badge inactive">Inactivo</span></td>
+                <td><button class="btn-edit" onclick="editRow(this)"><i class="fas fa-pencil-alt"></i></button> <button class="btn-danger" onclick="deleteRow(this)"><i class="fas fa-trash"></i></button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════════════════
+         SECCIÓN: CLIENTES
+         ════════════════════════════════════════════ -->
+    <div class="dashboard admin-section" id="secClientes">
+      <div style="margin-bottom:24px">
+        <h2 class="dashboard-title">Clientes</h2>
+        <p class="dashboard-subtitle">Base de datos de clientes registrados.</p>
+      </div>
+      <div class="card">
+        <div class="card-header"><h3>Todos los Clientes</h3></div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>#</th><th>Cliente</th><th>País</th><th>Reservas</th><th>Total Gastado</th><th>Último Viaje</th><th>Estado</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>1</td><td><div class="user-cell"><img src="https://i.pravatar.cc/40?img=1" class="avatar" alt="Carlos" /><div class="user-cell-info"><strong>Carlos Mendez</strong><span>carlosm@mail.com</span></div></div></td><td>🇦🇷 Argentina</td><td>5</td><td>$4.840</td><td>Jun 2025</td><td><span class="status-badge active">VIP</span></td></tr>
+              <tr><td>2</td><td><div class="user-cell"><img src="https://i.pravatar.cc/40?img=5" class="avatar" alt="Laura" /><div class="user-cell-info"><strong>Laura Pérez</strong><span>lperez@mail.com</span></div></div></td><td>🇨🇱 Chile</td><td>2</td><td>$1.283</td><td>Jun 2025</td><td><span class="status-badge confirmed">Activo</span></td></tr>
+              <tr><td>3</td><td><div class="user-cell"><img src="https://i.pravatar.cc/40?img=12" class="avatar" alt="Marcos" /><div class="user-cell-info"><strong>Marcos Silva</strong><span>msilva@mail.com</span></div></div></td><td>🇧🇷 Brasil</td><td>3</td><td>$3.218</td><td>Jul 2025</td><td><span class="status-badge confirmed">Activo</span></td></tr>
+              <tr><td>4</td><td><div class="user-cell"><img src="https://i.pravatar.cc/40?img=20" class="avatar" alt="Ana" /><div class="user-cell-info"><strong>Ana Rodríguez</strong><span>arod@mail.com</span></div></div></td><td>🇺🇾 Uruguay</td><td>7</td><td>$9.214</td><td>Jul 2025</td><td><span class="status-badge active">VIP</span></td></tr>
+              <tr><td>5</td><td><div class="user-cell"><img src="https://i.pravatar.cc/40?img=47" class="avatar" alt="Sofía" /><div class="user-cell-info"><strong>Sofía Torres</strong><span>storres@mail.com</span></div></div></td><td>🇲🇽 México</td><td>1</td><td>$1.438</td><td>Ago 2025</td><td><span class="status-badge pending">Nuevo</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════════════════
+         SECCIÓN: REPORTES
+         ════════════════════════════════════════════ -->
+    <div class="dashboard admin-section" id="secReportes">
+      <div style="margin-bottom:24px">
+        <h2 class="dashboard-title">Reportes</h2>
+        <p class="dashboard-subtitle">Estadísticas y análisis de rendimiento.</p>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-icon blue"><i class="fas fa-dollar-sign"></i></div>
+          <div class="stat-info"><span class="stat-label">Ingresos Anuales</span><span class="stat-value">$312.480</span><span class="stat-change up"><i class="fas fa-arrow-up"></i> +23% vs 2024</span></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green"><i class="fas fa-percentage"></i></div>
+          <div class="stat-info"><span class="stat-label">Tasa de Conversión</span><span class="stat-value">18.4%</span><span class="stat-change up"><i class="fas fa-arrow-up"></i> +2.1% este mes</span></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon orange"><i class="fas fa-star"></i></div>
+          <div class="stat-info"><span class="stat-label">Satisfacción Promedio</span><span class="stat-value">4.87/5</span><span class="stat-change up"><i class="fas fa-arrow-up"></i> 98% positivas</span></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon purple"><i class="fas fa-redo"></i></div>
+          <div class="stat-info"><span class="stat-label">Clientes Recurrentes</span><span class="stat-value">64%</span><span class="stat-change up"><i class="fas fa-arrow-up"></i> +8% anual</span></div>
+        </div>
+      </div>
+      <div class="dashboard-grid">
+        <div class="card">
+          <div class="card-header"><h3>Ingresos por Categoría</h3></div>
+          <div class="card-body">
+            <div class="chart-row"><div class="chart-label"><span>Playa</span><span>$142.300</span></div><div class="bar-track"><div class="bar-fill" data-width="92" style="background:#00b4d8"></div></div></div>
+            <div class="chart-row"><div class="chart-label"><span>Montaña</span><span>$68.900</span></div><div class="bar-track"><div class="bar-fill" data-width="56" style="background:#8e44ad"></div></div></div>
+            <div class="chart-row"><div class="chart-label"><span>Ciudad</span><span>$54.280</span></div><div class="bar-track"><div class="bar-fill" data-width="44" style="background:#f39c12"></div></div></div>
+            <div class="chart-row"><div class="chart-label"><span>Aventura</span><span>$31.000</span></div><div class="bar-track"><div class="bar-fill" data-width="25" style="background:#2ecc71"></div></div></div>
+            <div class="chart-row"><div class="chart-label"><span>Cruceros</span><span>$16.000</span></div><div class="bar-track"><div class="bar-fill" data-width="13" style="background:#e74c3c"></div></div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>Distribución de Clientes</h3></div>
+          <div class="card-body">
+            <div style="display:flex;flex-direction:column;gap:14px">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <div style="display:flex;align-items:center;gap:8px"><span style="width:12px;height:12px;background:#0a1628;border-radius:3px;display:inline-block"></span><span>Argentina</span></div>
+                <strong>38%</strong>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <div style="display:flex;align-items:center;gap:8px"><span style="width:12px;height:12px;background:#00b4d8;border-radius:3px;display:inline-block"></span><span>Chile</span></div>
+                <strong>22%</strong>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <div style="display:flex;align-items:center;gap:8px"><span style="width:12px;height:12px;background:#2ecc71;border-radius:3px;display:inline-block"></span><span>Brasil</span></div>
+                <strong>18%</strong>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <div style="display:flex;align-items:center;gap:8px"><span style="width:12px;height:12px;background:#f39c12;border-radius:3px;display:inline-block"></span><span>México</span></div>
+                <strong>12%</strong>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <div style="display:flex;align-items:center;gap:8px"><span style="width:12px;height:12px;background:#8e44ad;border-radius:3px;display:inline-block"></span><span>Otros</span></div>
+                <strong>10%</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════════════════
+         SECCIÓN: CONFIGURACIÓN
+         ════════════════════════════════════════════ -->
+    <div class="dashboard admin-section" id="secConfig">
+      <div style="margin-bottom:24px">
+        <h2 class="dashboard-title">Configuración</h2>
+        <p class="dashboard-subtitle">Ajustes generales del sitio web.</p>
+      </div>
+      <div class="dashboard-grid">
+        <div class="card">
+          <div class="card-header"><h3>Información de la Empresa</h3></div>
+          <div class="card-body">
+            <div class="form-group"><label>Nombre de la Empresa</label><input type="text" class="form-control" value="Voyage Travel" /></div>
+            <div class="form-group"><label>Email de Contacto</label><input type="email" class="form-control" value="hola@voyagetravel.com" /></div>
+            <div class="form-group"><label>Número de WhatsApp</label><input type="text" class="form-control" value="+54 11 4000-0000" /></div>
+            <div class="form-group"><label>Dirección</label><input type="text" class="form-control" value="Av. Corrientes 1234, Buenos Aires" /></div>
+            <button class="btn-primary"><i class="fas fa-save"></i> Guardar Cambios</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>Redes Sociales</h3></div>
+          <div class="card-body">
+            <div class="form-group"><label><i class="fab fa-instagram" style="color:#e4405f"></i> Instagram</label><input type="url" class="form-control" placeholder="https://instagram.com/voyage" /></div>
+            <div class="form-group"><label><i class="fab fa-facebook-f" style="color:#1877f2"></i> Facebook</label><input type="url" class="form-control" placeholder="https://facebook.com/voyage" /></div>
+            <div class="form-group"><label><i class="fab fa-tiktok"></i> TikTok</label><input type="url" class="form-control" placeholder="https://tiktok.com/@voyage" /></div>
+            <div class="form-group"><label><i class="fab fa-whatsapp" style="color:#25d366"></i> WhatsApp Business</label><input type="text" class="form-control" placeholder="+54 11 xxxx-xxxx" /></div>
+            <button class="btn-primary"><i class="fas fa-save"></i> Guardar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Secciones placeholder -->
+    <div class="dashboard admin-section" id="secDestinos">
+      <h2 class="dashboard-title">Gestión de Destinos</h2>
+      <p class="dashboard-subtitle">Administrá los destinos disponibles en el sitio.</p>
+      <div class="card" style="margin-top:20px"><div class="card-header"><h3>Destinos Activos</h3><button class="btn-primary"><i class="fas fa-plus"></i> Agregar Destino</button></div><div class="card-body" style="color:var(--gray);text-align:center;padding:40px"><i class="fas fa-globe" style="font-size:40px;color:var(--border);margin-bottom:16px;display:block"></i>Administración de destinos disponible en versión completa.</div></div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ════════════════════════════════════════════
+     MODAL: NUEVO PAQUETE
+     ════════════════════════════════════════════ -->
+<div class="modal-overlay" id="packageModalOverlay" role="dialog" aria-modal="true" aria-labelledby="pkgModalTitle">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="pkgModalTitle"><i class="fas fa-suitcase" style="color:var(--accent);margin-right:8px"></i>Nuevo Paquete</h3>
+      <button class="modal-close" id="closePackageModal" aria-label="Cerrar">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    <form class="modal-body" id="packageForm" novalidate>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="pkgNombre">Nombre del Destino <span style="color:var(--danger)">*</span></label>
+          <input type="text" id="pkgNombre" class="form-control" placeholder="Ej: París, Francia" required />
+        </div>
+        <div class="form-group">
+          <label for="pkgCategoria">Categoría <span style="color:var(--danger)">*</span></label>
+          <select id="pkgCategoria" class="form-select" required>
+            <option value="">Seleccionar...</option>
+            <option value="Playa">Playa</option>
+            <option value="Montaña">Montaña</option>
+            <option value="Ciudad">Ciudad</option>
+            <option value="Aventura">Aventura</option>
+            <option value="Crucero">Crucero</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="pkgPrecio">Precio Original (USD) <span style="color:var(--danger)">*</span></label>
+          <input type="number" id="pkgPrecio" class="form-control" placeholder="Ej: 999" min="1" required />
+        </div>
+        <div class="form-group">
+          <label for="pkgDescuento">Descuento (%)</label>
+          <input type="number" id="pkgDescuento" class="form-control" placeholder="Ej: 20" min="0" max="90" />
+        </div>
+      </div>
+      <!-- Preview precio final -->
+      <div class="price-preview" id="pricePreviewBox">
+        <i class="fas fa-tag" style="color:var(--accent)"></i>
+        <span>Precio final:</span>
+        <strong id="precioFinalPreview">—</strong>
+        <span style="font-size:12px;color:var(--gray)">por persona</span>
+      </div>
+      <div class="form-row" style="margin-top:16px">
+        <div class="form-group">
+          <label for="pkgDuracion">Duración (noches)</label>
+          <input type="number" id="pkgDuracion" class="form-control" placeholder="Ej: 7" min="1" />
+        </div>
+        <div class="form-group">
+          <label for="pkgEstado">Estado</label>
+          <select id="pkgEstado" class="form-select">
+            <option value="active">Activo</option>
+            <option value="inactive">Inactivo</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="pkgDescripcion">Descripción breve</label>
+        <textarea id="pkgDescripcion" class="form-control" rows="3" placeholder="Incluye vuelo, hotel, traslados..."></textarea>
+      </div>
+    </form>
+    <div class="modal-footer">
+      <button class="btn-secondary" id="cancelPackageModal">Cancelar</button>
+      <button class="btn-primary" onclick="document.getElementById('packageForm').requestSubmit()">
+        <i class="fas fa-save"></i> Guardar Paquete
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════
+     MODAL: NUEVA RESERVA
+     ════════════════════════════════════════════ -->
+<div class="modal-overlay" id="reservaModalOverlay" role="dialog" aria-modal="true" aria-labelledby="reservaModalTitle">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="reservaModalTitle"><i class="fas fa-calendar-plus" style="color:var(--success);margin-right:8px"></i>Nueva Reserva</h3>
+      <button class="modal-close" id="closeReservaModal" aria-label="Cerrar"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="resNombre">Nombre del Cliente <span style="color:var(--danger)">*</span></label>
+          <input type="text" id="resNombre" class="form-control" placeholder="Nombre completo" />
+        </div>
+        <div class="form-group">
+          <label for="resEmail">Email</label>
+          <input type="email" id="resEmail" class="form-control" placeholder="cliente@mail.com" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="resDestino">Paquete/Destino <span style="color:var(--danger)">*</span></label>
+          <select id="resDestino" class="form-select">
+            <option value="">Seleccionar paquete...</option>
+            <option>Santorini, Grecia — $629</option>
+            <option>Phuket, Tailandia — $559</option>
+            <option>Banff, Canadá — $934</option>
+            <option>Machu Picchu, Perú — $974</option>
+            <option>Roma, Italia — $719</option>
+            <option>Bali, Indonesia — $584</option>
+            <option>Maldivas — $1.999</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="resPersonas">Cantidad de Personas</label>
+          <input type="number" id="resPersonas" class="form-control" value="2" min="1" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="resFecha">Fecha de Viaje</label>
+          <input type="date" id="resFecha" class="form-control" />
+        </div>
+        <div class="form-group">
+          <label for="resEstado">Estado</label>
+          <select id="resEstado" class="form-select">
+            <option value="pending">Pendiente</option>
+            <option value="confirmed">Confirmado</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="resNota">Notas adicionales</label>
+        <textarea id="resNota" class="form-control" rows="2" placeholder="Algún requerimiento especial..."></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" id="cancelReservaModal">Cancelar</button>
+      <button class="btn-primary" style="background:var(--success)" onclick="window.showToast && window.showToast('Reserva creada exitosamente!','success');document.getElementById('reservaModalOverlay').classList.remove('open')">
+        <i class="fas fa-check"></i> Crear Reserva
+      </button>
+    </div>
+  </div>
+</div>
+
+<script src="js/admin.js"></script>
+</body>
+</html>

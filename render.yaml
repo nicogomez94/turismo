@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: voyage-turismo
+    env: static
+    buildCommand: ""
+    staticPublishPath: .
+    headers:
+      - path: /*
+        name: X-Frame-Options
+        value: SAMEORIGIN
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+    routes:
+      - type: rewrite
+        source: /paquetes
+        destination: /paquetes.html
+      - type: rewrite
+        source: /admin
+        destination: /admin.html
