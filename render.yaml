@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: voyage-turismo
+    name: turismo-iguazu
     env: static
     buildCommand: ""
     staticPublishPath: .

@@ -1,5 +1,5 @@
 /* ============================================================
-   VOYAGE - Scripts del Panel de Administración
+   Turismo Iguazú - Scripts del Panel de Administración
    ============================================================ */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -250,11 +250,11 @@ document.addEventListener('DOMContentLoaded', () => {
   /* ─── DARK MODE TOGGLE ─── */
   const darkToggle = document.getElementById('darkModeToggle');
   if (darkToggle) {
-    const saved = localStorage.getItem('voyage-dark');
+    const saved = localStorage.getItem('turismo-iguazu-dark');
     if (saved === 'true') document.body.classList.add('dark');
     darkToggle.addEventListener('click', () => {
       document.body.classList.toggle('dark');
-      localStorage.setItem('voyage-dark', document.body.classList.contains('dark'));
+      localStorage.setItem('turismo-iguazu-dark', document.body.classList.contains('dark'));
     });
   }
 

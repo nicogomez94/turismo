@@ -1,5 +1,5 @@
 /* ============================================================
-   VOYAGE - Scripts Principales
+   Turismo Iguazú - Scripts Principales
    ============================================================ */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -104,31 +104,6 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
   });
-
-  /* ─── FORMULARIO DE BÚSQUEDA ─── */
-  const searchForm = document.querySelector('.search-bar');
-  if (searchForm) {
-    const btnSearch = searchForm.querySelector('.btn-search');
-    if (btnSearch) {
-      btnSearch.addEventListener('click', () => {
-        const dest = searchForm.querySelector('input[type="text"]')?.value.trim();
-        if (!dest) {
-          searchForm.querySelector('input[type="text"]')?.focus();
-          searchForm.querySelector('.search-field')?.classList.add('error-shake');
-          setTimeout(() => {
-            searchForm.querySelector('.search-field')?.classList.remove('error-shake');
-          }, 500);
-          return;
-        }
-        // Redirigir a paquetes con query
-        window.location.href = `paquetes.html?destino=${encodeURIComponent(dest)}`;
-      });
-      // Enter en input
-      searchForm.querySelector('input[type="text"]')?.addEventListener('keydown', e => {
-        if (e.key === 'Enter') btnSearch.click();
-      });
-    }
-  }
 
   /* ─── FILTROS DE PAQUETES ─── */
   const filterBtns = document.querySelectorAll('.filter-btn');

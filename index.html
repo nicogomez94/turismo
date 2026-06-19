@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Voyage – Agencia de viajes. Descubrí destinos increíbles, paquetes con descuento y experiencias únicas." />
-  <title>Voyage – Explora el Mundo</title>
+  <meta name="description" content="Turismo Iguazú – Experiencias, excursiones y asesoramiento local para descubrir las Cataratas del Iguazú y la selva misionera." />
+  <title>Turismo Iguazú – Cataratas y Selva Misionera</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" />
   <link rel="stylesheet" href="css/styles.css" />
   <style>
     /* Estilos extra para la landing */
     .hero-badge {
       display: inline-flex; align-items: center; gap: 8px;
-      background: rgba(0,180,216,0.2); border: 1px solid rgba(0,180,216,0.4);
-      color: #7ee8f8; padding: 6px 14px; border-radius: 20px;
+      background: rgba(0,168,120,0.2); border: 1px solid rgba(0,168,120,0.4);
+      color: #9df2cf; padding: 6px 14px; border-radius: 20px;
       font-size: 12px; font-weight: 600; letter-spacing: 1px;
       margin-bottom: 22px; backdrop-filter: blur(8px);
     }
@@ -80,16 +80,6 @@
     }
     .promo-close:hover { opacity: 1; }
 
-    /* Popular tags */
-    .popular-searches { margin-top: 18px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .popular-tag {
-      background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.25);
-      color: white; padding: 5px 13px; border-radius: 20px; font-size: 12px;
-      cursor: pointer; transition: var(--transition); backdrop-filter: blur(8px);
-    }
-    .popular-tag:hover { background: var(--accent); border-color: var(--accent); }
-    .popular-label { font-size: 12px; color: rgba(255,255,255,0.6); white-space: nowrap; }
-
     /* Why choose us */
     .why-us { padding: 110px 0; background: white; }
     .why-us .container { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center; }
@@ -110,36 +100,22 @@
 </head>
 <body>
 
-  <!-- PROMO BANNER -->
-  <!-- <div class="promo-banner" id="promoBanner">
-    <i class="fas fa-bolt"></i>
-    ¡Oferta Especial! Hasta <strong>40% OFF</strong> en paquetes seleccionados — Válido hasta el 31 de Mayo
-    <i class="fas fa-bolt"></i>
-    <button class="promo-close" onclick="document.getElementById('promoBanner').style.display='none'" aria-label="Cerrar">
-      <i class="fas fa-times"></i>
-    </button>
-  </div> -->
-
   <!-- NAVBAR -->
   <nav class="navbar" role="navigation" aria-label="Menú principal">
     <div class="nav-container">
-      <a href="index.html" class="nav-logo" aria-label="Voyage - Inicio">
-        <i class="fas fa-compass" aria-hidden="true"></i>
-        <span>VOYAGE</span>
+      <a href="index.html" class="nav-logo" aria-label="Turismo Iguazú - Inicio">
+        <i class="fas fa-water" aria-hidden="true"></i>
+        <span>Turismo Iguazú</span>
       </a>
       <div class="nav-menu" id="navMenu" role="menu">
         <button class="close-menu" aria-label="Cerrar menú"><i class="fas fa-times"></i></button>
         <a href="index.html"    class="nav-link" role="menuitem">Inicio</a>
         <a href="#destinos"     class="nav-link" role="menuitem">Destinos</a>
-        <a href="paquetes.html" class="nav-link" role="menuitem">Paquetes</a>
         <a href="#experiencias" class="nav-link" role="menuitem">Experiencias</a>
         <a href="#nosotros"     class="nav-link" role="menuitem">Nosotros</a>
         <a href="#contacto"     class="nav-link" role="menuitem">Contacto</a>
       </div>
-      <a href="paquetes.html" class="btn-nav">Planear Mi Viaje</a>
-      <a href="admin.html" class="btn-nav" style="border-color:var(--accent);color:var(--accent);margin-left:-20px" target="_blank">
-        <i class="fas fa-lock" style="font-size:10px;margin-right:5px"></i>Admin
-      </a>
+      <a href="#contacto" class="btn-nav">Consultar Ahora</a>
       <button class="hamburger" id="hamburger" aria-label="Abrir menú" aria-expanded="false">
         <i class="fas fa-bars"></i>
       </button>
@@ -151,66 +127,18 @@
     <div class="hero-bg" aria-hidden="true"></div>
     <div class="hero-content fade-in">
       <div class="hero-badge">
-        <i class="fas fa-star" aria-hidden="true"></i>
-        Agencia N°1 en Latinoamérica 2024
+        <i class="fas fa-leaf" aria-hidden="true"></i>
+        Cataratas del Iguazú · Misiones
       </div>
       <h1>
-        Descubre.<br>
-        Explora.<br>
-        <em>Vive el Viaje.</em>
+        Cataratas.<br>
+        Selva.<br>
+        <em>Iguazú.</em>
       </h1>
-      <p class="hero-subtitle">Explora destinos impresionantes y crea recuerdos inolvidables con nuestros paquetes exclusivos.</p>
-
-      <!-- BUSCADOR -->
-      <div class="search-bar" role="search">
-        <div class="search-field">
-          <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
-          <div>
-            <label for="destInput">Destino</label>
-            <input type="text" id="destInput" placeholder="¿A dónde vas?" autocomplete="off" />
-          </div>
-        </div>
-        <div class="search-divider" aria-hidden="true"></div>
-        <div class="search-field">
-          <i class="fas fa-calendar" aria-hidden="true"></i>
-          <div>
-            <label for="checkIn">Entrada</label>
-            <input type="date" id="checkIn" />
-          </div>
-        </div>
-        <div class="search-divider" aria-hidden="true"></div>
-        <div class="search-field">
-          <i class="fas fa-calendar-check" aria-hidden="true"></i>
-          <div>
-            <label for="checkOut">Salida</label>
-            <input type="date" id="checkOut" />
-          </div>
-        </div>
-        <div class="search-divider" aria-hidden="true"></div>
-        <div class="search-field">
-          <i class="fas fa-users" aria-hidden="true"></i>
-          <div>
-            <label for="guests">Pasajeros</label>
-            <select id="guests">
-              <option>1 Persona</option>
-              <option selected>2 Personas</option>
-              <option>3 Personas</option>
-              <option>4 Personas</option>
-              <option>5+ Personas</option>
-            </select>
-          </div>
-        </div>
-        <button class="btn-search" aria-label="Buscar paquetes">
-          BUSCAR <i class="fas fa-arrow-right" aria-hidden="true"></i>
-        </button>
-      </div>
-
-      <div class="popular-searches">
-        <span class="popular-label"><i class="fas fa-fire" style="color:var(--accent)"></i> Popular:</span>
-        <span class="popular-tag" onclick="document.getElementById('destInput').value='Europa'">Europa</span>
-        <span class="popular-tag" onclick="document.getElementById('destInput').value='Caribe'">Caribe</span>
-        <span class="popular-tag" onclick="document.getElementById('destInput').value='Patagonia'">Patagonia</span>
-        <span class="popular-tag" onclick="document.getElementById('destInput').value='Maldivas'">Maldivas</span>
+      <p class="hero-subtitle">Viví la fuerza de las Cataratas con recorridos locales, naturaleza misionera y atención cercana desde Puerto Iguazú.</p>
+      <div class="hero-actions">
+        <a href="#experiencias" class="btn-hero-primary">Ver experiencias <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+        <a href="#contacto" class="btn-hero-secondary">Consultar</a>
       </div>
     </div>
   </section>
@@ -222,29 +150,29 @@
         <div class="feature-item fade-up delay-1">
           <i class="fas fa-globe" aria-hidden="true"></i>
           <div>
-            <h4>Mejores Destinos</h4>
-            <p>Lugares curados que vale la pena explorar</p>
+            <h4>Recorridos Locales</h4>
+            <p>Circuitos pensados para vivir Iguazú de cerca</p>
           </div>
         </div>
         <div class="feature-item fade-up delay-2">
           <i class="fas fa-tag" aria-hidden="true"></i>
           <div>
-            <h4>Precio Garantizado</h4>
-            <p>Mejores ofertas en cada reserva</p>
+            <h4>Asesoramiento Claro</h4>
+            <p>Te orientamos según tus tiempos e intereses</p>
           </div>
         </div>
         <div class="feature-item fade-up delay-3">
           <i class="fas fa-headset" aria-hidden="true"></i>
           <div>
-            <h4>Soporte 24/7</h4>
-            <p>Estamos aquí para ayudarte siempre</p>
+            <h4>Acompañamiento</h4>
+            <p>Estamos cerca antes y durante tu visita</p>
           </div>
         </div>
         <div class="feature-item fade-up delay-4">
           <i class="fas fa-shield-alt" aria-hidden="true"></i>
           <div>
-            <h4>Seguro y Confiable</h4>
-            <p>Tu viaje es nuestra prioridad</p>
+            <h4>Experiencia Segura</h4>
+            <p>Información confiable para moverte tranquilo</p>
           </div>
         </div>
       </div>
@@ -255,47 +183,47 @@
   <section class="destinations" id="destinos" aria-labelledby="destinos-title">
     <div class="container">
       <div class="section-header fade-left">
-        <span class="section-label">Explora el Mundo</span>
-        <h2 id="destinos-title">Destinos<br>Populares</h2>
-        <p>Desde playas impresionantes hasta montañas majestuosas, encontrá tu próxima aventura.</p>
-        <a href="paquetes.html" class="btn-outline">
-          Ver Todos los Destinos <i class="fas fa-arrow-right" aria-hidden="true"></i>
+        <span class="section-label">Puerto Iguazú y alrededores</span>
+        <h2 id="destinos-title">Imperdibles<br>de Iguazú</h2>
+        <p>Selva, pasarelas, saltos y rincones misioneros para armar una escapada intensa y memorable.</p>
+        <a href="#contacto" class="btn-outline">
+          Consultar Recorridos <i class="fas fa-arrow-right" aria-hidden="true"></i>
         </a>
       </div>
       <div class="destinations-grid">
         <div class="dest-card fade-up">
-          <img src="https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?auto=format&fit=crop&w=1200&q=80"
-               alt="Santorini, Grecia" loading="lazy" />
-          <div class="dest-badge">MÁS VENDIDO</div>
-          <a href="paquetes.html" class="dest-cta" aria-label="Ver paquete Santorini">
+          <img src="https://images.unsplash.com/photo-1574561019262-44315666842c?auto=format&fit=crop&w=1200&q=80"
+               alt="Vista panorámica de las Cataratas del Iguazú" loading="lazy" />
+          <div class="dest-badge">IMPRESCINDIBLE</div>
+          <a href="#contacto" class="dest-cta" aria-label="Consultar Cataratas del Iguazú">
             <i class="fas fa-arrow-right"></i>
           </a>
           <div class="dest-overlay">
-            <h3>Santorini, Grecia</h3>
-            <p><i class="fas fa-tag" style="color:var(--accent)"></i> Desde $629 <del style="opacity:.7;font-size:12px">$899</del></p>
+            <h3>Cataratas del Iguazú</h3>
+            <p><i class="fas fa-water" style="color:var(--accent)"></i> Circuitos superior, inferior y garganta</p>
           </div>
         </div>
         <div class="dest-card fade-up delay-1">
-          <img src="https://images.unsplash.com/photo-1552733407-5d5c46c3bb3b?auto=format&fit=crop&w=800&q=80"
-               alt="Phuket, Tailandia" loading="lazy" />
-          <div class="dest-badge" style="background:#f39c12">OFERTA</div>
-          <a href="paquetes.html" class="dest-cta" aria-label="Ver paquete Phuket">
+          <img src="https://images.unsplash.com/photo-1753104994272-b11d1b5d101c?auto=format&fit=crop&w=800&q=80"
+               alt="Salto de las Cataratas del Iguazú con arco iris" loading="lazy" />
+          <div class="dest-badge" style="background:#f39c12">NATURALEZA</div>
+          <a href="#contacto" class="dest-cta" aria-label="Consultar Garganta del Diablo">
             <i class="fas fa-arrow-right"></i>
           </a>
           <div class="dest-overlay">
-            <h3>Phuket, Tailandia</h3>
-            <p><i class="fas fa-tag" style="color:var(--accent)"></i> Desde $559 <del style="opacity:.7;font-size:12px">$699</del></p>
+            <h3>Garganta del Diablo</h3>
+            <p><i class="fas fa-cloud-rain" style="color:var(--accent)"></i> El salto más imponente del parque</p>
           </div>
         </div>
         <div class="dest-card fade-up delay-2">
-          <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=800&q=80"
-               alt="Banff, Canadá" loading="lazy" />
-          <a href="paquetes.html" class="dest-cta" aria-label="Ver paquete Banff">
+          <img src="https://images.unsplash.com/photo-1587595431973-160d0d94add1?auto=format&fit=crop&w=800&q=80"
+               alt="Paisaje verde de selva y ruinas misioneras" loading="lazy" />
+          <a href="#contacto" class="dest-cta" aria-label="Consultar Selva Misionera">
             <i class="fas fa-arrow-right"></i>
           </a>
           <div class="dest-overlay">
-            <h3>Banff, Canadá</h3>
-            <p><i class="fas fa-tag" style="color:var(--accent)"></i> Desde $934 <del style="opacity:.7;font-size:12px">$1.099</del></p>
+            <h3>Selva Misionera</h3>
+            <p><i class="fas fa-leaf" style="color:var(--accent)"></i> Caminatas, miradores y cultura local</p>
           </div>
         </div>
       </div>
@@ -309,29 +237,29 @@
         <div class="service-item fade-up delay-1">
           <i class="fas fa-plane" aria-hidden="true"></i>
           <div>
-            <h4>Vuelos</h4>
-            <p>Encuentra los mejores vuelos</p>
+            <h4>Traslados</h4>
+            <p>Coordinación para moverte sin vueltas</p>
           </div>
         </div>
         <div class="service-item fade-up delay-2">
           <i class="fas fa-hotel" aria-hidden="true"></i>
           <div>
-            <h4>Hoteles</h4>
-            <p>Estadías confortables</p>
+            <h4>Alojamiento</h4>
+            <p>Opciones cómodas en Puerto Iguazú</p>
           </div>
         </div>
         <div class="service-item fade-up delay-3">
           <i class="fas fa-map-marked-alt" aria-hidden="true"></i>
           <div>
-            <h4>Paquetes de Tours</h4>
-            <p>Experiencias curadas</p>
+            <h4>Excursiones</h4>
+            <p>Experiencias curadas en cataratas y selva</p>
           </div>
         </div>
         <div class="service-item fade-up delay-4">
           <i class="fas fa-car" aria-hidden="true"></i>
           <div>
-            <h4>Seguro de Viaje</h4>
-            <p>Viajá con tranquilidad</p>
+            <h4>Consejos de Viaje</h4>
+            <p>Información útil para cada temporada</p>
           </div>
         </div>
       </div>
@@ -343,39 +271,39 @@
     <div class="container">
       <div class="section-header fade-up">
         <span class="section-label">Lo que ofrecemos</span>
-        <h2 id="exp-title">Experiencias<br>Únicas</h2>
-        <p>Diseñamos cada viaje a medida para que vivas momentos que duran toda la vida.</p>
+        <h2 id="exp-title">Experiencias<br>en Iguazú</h2>
+        <p>Te ayudamos a combinar naturaleza, aventura y descanso con una mirada local.</p>
       </div>
       <div class="exp-grid">
         <div class="exp-card fade-up delay-1">
-          <div class="exp-icon"><i class="fas fa-umbrella-beach" aria-hidden="true"></i></div>
-          <h3>Playas Paradisíacas</h3>
-          <p>Relajate en las costas más hermosas del mundo. Aguas cristalinas, arena blanca y atardeceres inolvidables.</p>
+          <div class="exp-icon"><i class="fas fa-water" aria-hidden="true"></i></div>
+          <h3>Cataratas Argentinas</h3>
+          <p>Recorré pasarelas, miradores y saltos con tiempos pensados para disfrutar sin apuro.</p>
         </div>
         <div class="exp-card fade-up delay-2">
-          <div class="exp-icon"><i class="fas fa-mountain" aria-hidden="true"></i></div>
-          <h3>Aventura en la Montaña</h3>
-          <p>Trekking, escalada y paisajes que te dejarán sin palabras. Para los espíritus más aventureros.</p>
+          <div class="exp-icon"><i class="fas fa-person-hiking" aria-hidden="true"></i></div>
+          <h3>Aventura en la Selva</h3>
+          <p>Caminatas, senderos y experiencias inmersivas entre vegetación subtropical.</p>
         </div>
         <div class="exp-card fade-up delay-3">
-          <div class="exp-icon"><i class="fas fa-city" aria-hidden="true"></i></div>
-          <h3>Ciudades Históricas</h3>
-          <p>Sumérgete en la cultura, gastronomía y arquitectura de las ciudades más fascinantes del planeta.</p>
+          <div class="exp-icon"><i class="fas fa-binoculars" aria-hidden="true"></i></div>
+          <h3>Fauna y Naturaleza</h3>
+          <p>Observación de aves, mariposas y paisajes vivos del corazón verde de Misiones.</p>
         </div>
         <div class="exp-card fade-up delay-1">
           <div class="exp-icon"><i class="fas fa-ship" aria-hidden="true"></i></div>
-          <h3>Cruceros de Lujo</h3>
-          <p>Navegá por los mares más bellos del mundo con todo el confort y comodidades a bordo.</p>
+          <h3>Paseos Náuticos</h3>
+          <p>Viví la potencia del río y la bruma de las cataratas desde otra perspectiva.</p>
         </div>
         <div class="exp-card fade-up delay-2">
           <div class="exp-icon"><i class="fas fa-camera" aria-hidden="true"></i></div>
-          <h3>Safaris y Naturaleza</h3>
-          <p>Observá fauna exótica en su hábitat natural. Experiencias de safari únicas en África y Asia.</p>
+          <h3>Miradores Fotográficos</h3>
+          <p>Paradas recomendadas para llevarte postales claras de saltos, selva y arco iris.</p>
         </div>
         <div class="exp-card fade-up delay-3">
           <div class="exp-icon"><i class="fas fa-utensils" aria-hidden="true"></i></div>
-          <h3>Turismo Gastronómico</h3>
-          <p>Descubrí los sabores del mundo. Tours culinarios diseñados para los amantes de la buena mesa.</p>
+          <h3>Sabores Misioneros</h3>
+          <p>Recomendaciones para probar cocina regional, yerba mate, mandioca y sabores de frontera.</p>
         </div>
       </div>
     </div>
@@ -388,42 +316,42 @@
         <div class="section-header fade-left">
           <span class="section-label">Nuestro diferencial</span>
           <h2 id="why-title">¿Por Qué<br>Elegirnos?</h2>
-          <p>Somos más que una agencia de viajes. Somos tus compañeros de aventura.</p>
+          <p>Somos anfitriones locales para que tu visita a Iguazú sea simple, intensa y bien organizada.</p>
         </div>
         <div class="why-us-list">
           <div class="why-item fade-up delay-1">
             <div class="why-icon"><i class="fas fa-award" aria-hidden="true"></i></div>
             <div>
-              <h4>+15 Años de Experiencia</h4>
-              <p>Más de una década organizando viajes soñados con el más alto estándar de calidad.</p>
+              <h4>Conocimiento Local</h4>
+              <p>Conocemos los tiempos del parque, los accesos y las mejores formas de recorrer cada circuito.</p>
             </div>
           </div>
           <div class="why-item fade-up delay-2">
             <div class="why-icon"><i class="fas fa-users-cog" aria-hidden="true"></i></div>
             <div>
               <h4>Atención Personalizada</h4>
-              <p>Cada viaje es único. Nuestros asesores diseñan el itinerario perfecto para vos.</p>
+              <p>Armamos recomendaciones según la cantidad de días, grupo, ritmo y estilo de viaje.</p>
             </div>
           </div>
           <div class="why-item fade-up delay-3">
             <div class="why-icon"><i class="fas fa-percentage" aria-hidden="true"></i></div>
             <div>
-              <h4>Mejores Precios del Mercado</h4>
-              <p>Trabajamos con las mejores tarifas y te garantizamos el precio más bajo o te devolvemos la diferencia.</p>
+              <h4>Organización Clara</h4>
+              <p>Te damos información directa para elegir excursiones, traslados y horarios sin confusiones.</p>
             </div>
           </div>
           <div class="why-item fade-up delay-4">
             <div class="why-icon"><i class="fas fa-phone-alt" aria-hidden="true"></i></div>
             <div>
-              <h4>Soporte Durante tu Viaje</h4>
-              <p>Contás con asistencia 24/7 antes, durante y después de tu viaje. Nunca estás solo.</p>
+              <h4>Soporte Durante tu Estadía</h4>
+              <p>Contás con acompañamiento cercano mientras estás en Puerto Iguazú y alrededores.</p>
             </div>
           </div>
         </div>
       </div>
       <div class="why-img zoom-in">
-        <img src="https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&fit=crop&w=900&q=80"
-             alt="Paisaje de viaje" loading="lazy" />
+        <img src="https://images.unsplash.com/photo-1574561019262-44315666842c?auto=format&fit=crop&w=900&q=80"
+             alt="Cataratas del Iguazú rodeadas de selva" loading="lazy" />
       </div>
     </div>
   </section>
@@ -434,19 +362,19 @@
       <div class="stats-grid">
         <div class="stat-item fade-up delay-1">
           <h3 data-count="500" data-suffix="+">0</h3>
-          <p>Destinos Disponibles</p>
+          <p>Visitantes Asesorados</p>
         </div>
         <div class="stat-item fade-up delay-2">
           <h3 data-count="10000" data-suffix="+">0</h3>
-          <p>Viajeros Felices</p>
+          <p>Experiencias Coordinadas</p>
         </div>
         <div class="stat-item fade-up delay-3">
           <h3 data-count="15" data-suffix=" Años">0</h3>
-          <p>De Experiencia</p>
+          <p>De Trabajo Local</p>
         </div>
         <div class="stat-item fade-up delay-4">
           <h3 data-count="98" data-suffix="%">0</h3>
-          <p>Satisfacción del Cliente</p>
+          <p>Recomendación de Visitantes</p>
         </div>
       </div>
     </div>
@@ -456,9 +384,9 @@
   <section class="testimonials" aria-labelledby="testimonios-title">
     <div class="container">
       <div class="section-header fade-up">
-        <span class="section-label">Lo que dicen nuestros viajeros</span>
+        <span class="section-label">Lo que dicen nuestros visitantes</span>
         <h2 id="testimonios-title">Historias<br>Reales</h2>
-        <p>Miles de viajeros ya eligieron Voyage para crear sus recuerdos más valiosos.</p>
+        <p>Visitantes de Argentina y la región ya confiaron en Turismo Iguazú para organizar su escapada.</p>
       </div>
       <div class="testimonials-grid">
         <div class="testimonial-card fade-up delay-1">
@@ -466,7 +394,7 @@
             <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
             <i class="fas fa-star"></i><i class="fas fa-star"></i>
           </div>
-          <p>"Viajé a Santorini con mi pareja y fue absolutamente mágico. Voyage se encargó de todo, desde el vuelo hasta los tours locales. ¡Volvería a elegirlos sin dudarlo!"</p>
+          <p>"Fuimos con poco tiempo y nos ayudaron a ordenar todo. Cataratas fue impresionante y el recorrido estuvo muy bien pensado."</p>
           <div class="testimonial-author">
             <img src="https://i.pravatar.cc/80?img=1" alt="María García" class="author-avatar" loading="lazy" />
             <div class="author-info">
@@ -480,7 +408,7 @@
             <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
             <i class="fas fa-star"></i><i class="fas fa-star"></i>
           </div>
-          <p>"El paquete a Tailandia superó todas mis expectativas. El hotel era espectacular y los tours estaban perfectamente organizados. El equipo de Voyage es increíble."</p>
+          <p>"Nos recomendaron horarios, traslados y qué llevar al parque. Llegamos tranquilos y aprovechamos muchísimo el viaje."</p>
           <div class="testimonial-author">
             <img src="https://i.pravatar.cc/80?img=12" alt="Juan López" class="author-avatar" loading="lazy" />
             <div class="author-info">
@@ -494,7 +422,7 @@
             <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
             <i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i>
           </div>
-          <p>"Planear un viaje familiar puede ser estresante, pero Voyage lo hizo facilísimo. El itinerario por Europa fue perfecto para todos, desde los chicos hasta los abuelos."</p>
+          <p>"Viajamos en familia y la organización fue clave. Los chicos disfrutaron la selva y nosotros no tuvimos que improvisar nada."</p>
           <div class="testimonial-author">
             <img src="https://i.pravatar.cc/80?img=47" alt="Ana Rodríguez" class="author-avatar" loading="lazy" />
             <div class="author-info">
@@ -513,8 +441,8 @@
     <div class="container">
       <div class="cta-content">
         <span class="section-label fade-up" style="color:var(--accent)">No te pierdas nada</span>
-        <h2 class="fade-up delay-1" id="cta-title">Recibí las Mejores<br>Ofertas de Viajes</h2>
-        <p class="fade-up delay-2">Suscribite a nuestra newsletter y sé el primero en conocer nuestras promociones exclusivas.</p>
+        <h2 class="fade-up delay-1" id="cta-title">Recibí Novedades<br>de Iguazú</h2>
+        <p class="fade-up delay-2">Suscribite para recibir recomendaciones de temporada, excursiones y propuestas para tu próxima visita.</p>
         <form class="newsletter-form fade-up delay-3" onsubmit="return false;">
           <input type="email" placeholder="Tu correo electrónico" required aria-label="Email" />
           <button type="submit">
@@ -537,9 +465,9 @@
         <div class="footer-brand fade-up">
           <div class="nav-logo">
             <i class="fas fa-compass" aria-hidden="true"></i>
-            <span>VOYAGE</span>
+            <span>Turismo Iguazú</span>
           </div>
-          <p>Tu agencia de viajes de confianza. Exploramos el mundo para traerte las mejores experiencias y los precios más competitivos del mercado.</p>
+          <p>Experiencias locales para descubrir Cataratas del Iguazú, Puerto Iguazú y la selva misionera con orientación clara y cercana.</p>
           <div class="social-links">
             <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
             <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
@@ -550,14 +478,13 @@
         </div>
         <!-- Links -->
         <div class="footer-col fade-up delay-1">
-          <h4>Destinos</h4>
+          <h4>Iguazú</h4>
           <ul>
-            <li><a href="paquetes.html">Europa</a></li>
-            <li><a href="paquetes.html">Asia</a></li>
-            <li><a href="paquetes.html">América</a></li>
-            <li><a href="paquetes.html">Oceanía</a></li>
-            <li><a href="paquetes.html">África</a></li>
-            <li><a href="paquetes.html">Caribe</a></li>
+            <li><a href="#destinos">Cataratas</a></li>
+            <li><a href="#destinos">Garganta del Diablo</a></li>
+            <li><a href="#experiencias">Selva Misionera</a></li>
+            <li><a href="#experiencias">Paseos náuticos</a></li>
+            <li><a href="#experiencias">Gastronomía local</a></li>
           </ul>
         </div>
         <div class="footer-col fade-up delay-2">
@@ -574,12 +501,12 @@
         <!-- Contacto -->
         <div class="footer-col footer-contact fade-up delay-3">
           <h4>Contacto</h4>
-          <p><i class="fas fa-map-marker-alt" aria-hidden="true"></i> Av. Corrientes 1234, Buenos Aires, Argentina</p>
-          <p><i class="fas fa-phone" aria-hidden="true"></i> +54 11 4000-0000</p>
-          <p><i class="fas fa-envelope" aria-hidden="true"></i> hola@voyagetravel.com</p>
+          <p><i class="fas fa-map-marker-alt" aria-hidden="true"></i> Puerto Iguazú, Misiones, Argentina</p>
+          <p><i class="fas fa-phone" aria-hidden="true"></i> +54 3757 400000</p>
+          <p><i class="fas fa-envelope" aria-hidden="true"></i> hola@turismoiguazu.com</p>
           <p><i class="fas fa-clock" aria-hidden="true"></i> Lun–Vie: 9:00 – 18:00</p>
           <p style="margin-top:16px;">
-            <a href="https://wa.me/5491140000000" style="display:inline-flex;align-items:center;gap:8px;background:#25d366;color:white;padding:9px 16px;border-radius:6px;font-size:13px;font-weight:700;font-family:var(--font-heading);" target="_blank" rel="noopener">
+            <a href="https://wa.me/5493757400000" style="display:inline-flex;align-items:center;gap:8px;background:#25d366;color:white;padding:9px 16px;border-radius:6px;font-size:13px;font-weight:700;font-family:var(--font-heading);" target="_blank" rel="noopener">
               <i class="fab fa-whatsapp" style="font-size:16px"></i> Escribinos por WhatsApp
             </a>
           </p>
@@ -587,17 +514,14 @@
       </div>
 
       <div class="footer-bottom">
-        <span>© 2025 Voyage Travel. Todos los derechos reservados.</span>
-        <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:rgba(255,255,255,0.4);">
-          <i class="fas fa-lock" style="color:var(--accent)"></i>
-          Pagos seguros · SSL certificado
-        </div>
+        <span>© 2025 Turismo Iguazú. Todos los derechos reservados.</span>
+        <a class="footer-credit" href="https://zigodev.com.ar" target="_blank" rel="noopener noreferrer">Hecho por ZigoDev</a>
       </div>
     </div>
   </footer>
 
   <!-- WHATSAPP FLOTANTE -->
-  <a href="https://wa.me/5491140000000" class="whatsapp-float" target="_blank" rel="noopener" aria-label="Contactar por WhatsApp">
+  <a href="https://wa.me/5493757400000" class="whatsapp-float" target="_blank" rel="noopener" aria-label="Contactar por WhatsApp">
     <i class="fab fa-whatsapp"></i>
   </a>
   <div class="whatsapp-label" aria-hidden="true">¡Chatea con nosotros!</div>
